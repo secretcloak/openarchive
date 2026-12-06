@@ -27,6 +27,7 @@ export default async function AccountPage() {
           <Link className="btn btn-secondary" href="/account/captures">My archived pages</Link>
           {user.role === 'admin' && (
             <>
+              <Link className="btn btn-secondary" href="/admin/stats">Admin dashboard</Link>
               <Link className="btn btn-secondary" href="/admin/review">Review uploads{pending > 0 && ` (${pending})`}</Link>
               <Link className="btn btn-secondary" href="/admin/reports">Reports{openReports > 0 && ` (${openReports})`}</Link>
               <Link className="btn btn-secondary" href="/admin/archive">Web archive settings</Link>

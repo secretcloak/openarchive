@@ -7,8 +7,10 @@ import { usePathname } from 'next/navigation';
 export default function AdminTabs({ pending, openReports }: { pending: number; openReports: number }) {
   const path = usePathname();
   const tabs = [
+    { href: '/admin/stats', label: 'Statistics' },
     { href: '/admin/review', label: `Uploads${pending ? ` (${pending})` : ''}` },
     { href: '/admin/reports', label: `Reports${openReports ? ` (${openReports})` : ''}` },
+    { href: '/admin/users', label: 'Accounts' },
     { href: '/admin/archive', label: 'Web archive' },
   ];
   return (

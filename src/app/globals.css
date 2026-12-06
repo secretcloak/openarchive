@@ -17,6 +17,7 @@
   --navy-2: #274873;
   --teal: #0b6e69;
   --teal-soft: #e3f2f0;
+  --chart: #00897b;
   --amber: #9a5b00;
   --amber-soft: #fdf3e1;
   --red: #b42318;
@@ -60,6 +61,7 @@
     --navy-2: #b5d0f5;
     --teal: #5fd0c6;
     --teal-soft: #15302f;
+    --chart: #2bb3a6;
     --amber: #f3b660;
     --amber-soft: #33270f;
     --red: #ff8a80;
@@ -619,3 +621,37 @@ details.add-to-collection fieldset { border: 0; padding: 0; margin: 0; }
 @media (max-width: 900px) { .collections-layout { grid-template-columns: 1fr; } }
 .collection-head .eyebrow svg { width: 16px; height: 16px; }
 .featured-desc { margin: .35rem 0 0; max-width: 65ch; }
+
+/* ---------- Admin statistics (FR-27) ---------- */
+.stat-tiles { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: .75rem; }
+.stat-tiles li { display: grid; gap: .2rem; padding: 1rem 1.1rem; }
+.stat-tiles strong { font: 700 1.6rem/1.1 var(--font-serif); }
+.stat-tiles a, .stat-tiles span { font-size: .88rem; color: var(--ink-2); }
+.trend-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: .75rem; }
+.trend-card { display: grid; gap: .15rem; }
+.trend-title { margin: 0; font-size: .9rem; font-weight: 600; color: var(--ink-2); }
+.trend-total { margin: 0; font: 700 1.7rem/1.1 var(--font-serif); color: var(--ink); }
+.trend-change { margin: 0 0 .6rem; font-size: .82rem; color: var(--muted); }
+.trend-svg { width: 100%; height: 72px; display: block; overflow: visible; }
+.trend-axis { stroke: var(--line); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.trend-bar { fill: var(--chart); }
+.trend-hit { fill: transparent; }
+.trend-col:hover .trend-bar { fill: var(--ink); }
+.trend-col:hover .trend-hit { fill: color-mix(in srgb, var(--teal) 8%, transparent); }
+.trend-range { display: flex; justify-content: space-between; margin: .3rem 0 0; font-size: .75rem; color: var(--muted); }
+.trend-table summary { cursor: pointer; font-size: .82rem; color: var(--ink-2); margin-top: .4rem; }
+.trend-table table { font-size: .85rem; }
+.trend-table .table-wrap { max-height: 14rem; overflow: auto; margin-top: .4rem; }
+
+/* ---------- Admin accounts (FR-26) ---------- */
+.chip-row { display: flex; flex-wrap: wrap; gap: .4rem; }
+.filter-chip { padding: .35rem .8rem; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink-2); font-size: .88rem; text-decoration: none; }
+.filter-chip:hover { border-color: var(--ink-2); color: var(--ink); }
+.filter-chip[aria-current="page"] { background: var(--navy); border-color: var(--navy); color: #fff; }
+.small { font-size: .82rem; }
+.users-table td { vertical-align: top; }
+.user-actions { display: grid; gap: .4rem; min-width: 11rem; }
+.user-actions .btn { width: 100%; }
+@media (prefers-color-scheme: dark) { .filter-chip[aria-current="page"] { color: #0e1420; } }
+.stat-tiles .side-card, .trend-grid .side-card { margin: 0; }
+.users-wrap { margin: 1rem 0 2rem; }
