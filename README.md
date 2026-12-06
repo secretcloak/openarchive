@@ -25,10 +25,13 @@ docker compose up -d          # start PostgreSQL (skip if you have it installed)
 cp .env.example .env          # adjust DATABASE_URL if needed
 npm install
 npm run db:migrate            # create the tables
+npm run db:seed               # optional: an admin account and 11 demo items
 npm run dev                   # http://localhost:3000
 ```
 
 In development, account emails (confirmation and password reset links) are printed in the terminal instead of being sent.
+
+`npm run db:seed` prints the admin password it creates (or uses `SEED_ADMIN_PASSWORD`). Log in as `admin` to review uploads at `/admin/review`. Uploaded files are stored under `STORAGE_DIR` (default `./storage`).
 
 ### Scripts
 
@@ -41,8 +44,21 @@ In development, account emails (confirmation and password reset links) are print
 | `npm run test:e2e` | Browser and accessibility tests against a production build |
 | `npm run db:generate` | Create a SQL migration after changing `src/db/schema.ts` |
 | `npm run db:migrate` | Apply migrations |
+| `npm run db:seed` | Create an admin account and demo library items (skips items if the library is not empty) |
 
 Before running `npm test` for the first time, create the test database: `createdb openarchive_test` (or `CREATE DATABASE openarchive_test;` in psql).
+
+## Features so far
+
+| Area | What works | Requirements |
+| --- | --- | --- |
+| Accounts | Register, confirm email, log in, reset password, roles | FR-01 to FR-03 |
+| Library | Home page shelves (trending, recent, most viewed), category pages, item pages with in-browser viewers for PDF, text, images, audio and video | FR-06 to FR-08 |
+| Trust layer | Licence badges, SHA-256 fingerprints, permanent links and citations | FR-09 |
+| Search | Ranked full-text search with filters (category, language, licence, year, tag) and sorting, all in the URL; small typos forgiven | FR-11 to FR-13 |
+| Uploads | Three-step upload wizard, open licences only, file type checked from the bytes, 50 MB limit, photo location data removed, owner edit and delete | FR-14, FR-15, NFR-13 |
+| Moderation | Review queue for administrators with approve and reject (with a reason) | FR-17 |
+| API | `GET /api/v1/items` and `/api/v1/items/{id}`, see [docs/API.md](docs/API.md) | FR-28 |
 
 ## Project structure
 
@@ -50,12 +66,17 @@ Before running `npm test` for the first time, create the test database: `created
 src/
   app/                 Pages and API routes (Next.js App Router)
     (auth)/            Log in, register, confirm email, reset password + server actions
+    search/, library/  Search and category browsing
+    items/[slug]/      Item page, file viewer and download routes, edit form
+    upload/            Upload wizard
+    admin/review/      Moderation queue
     api/v1/            Public REST API (JSON, RFC 9457 errors)
     healthz/           Health check for monitoring
   components/          Shared UI components
   db/                  Drizzle schema, client and SQL migrations
-  lib/                 Shared code; lib/server/ is server-only (auth, sessions, email, rate limits)
+  lib/                 Shared code; lib/server/ is server-only (auth, sessions, items, storage, rate limits)
   proxy.ts             Runs before each request: security headers and access rules
+scripts/               Demo data (db:seed) and the standalone start script
 tests/                 Vitest unit and integration tests
 e2e/                   Playwright browser and accessibility tests
 deploy/                Production Docker Compose, Caddy config
@@ -70,6 +91,7 @@ docs/                  Deployment guide
 - **Strict Content Security Policy** with per-request nonces, HSTS, and no framing.
 - **Deny by default**: any page not listed as public in `src/lib/access.ts` needs a log-in, and every protected page re-checks the user on the server.
 - Append-only **audit log** in the database.
+- **Uploads**: type detected from the file's bytes (never its name), no HTML or SVG, stored outside the web root under their SHA-256 hash; images lose EXIF/GPS data; files are served with `nosniff` and a sandboxing CSP.
 
 ## Deployment
 
