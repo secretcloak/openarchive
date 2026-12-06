@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: 'Edit item', robots: { index: false }
 export default async function EditItemPage({ params }: PageProps<'/items/[slug]/edit'>) {
   const user = await requireUser();
   const item = await getItem((await params).slug, user);
-  if (!item || !canManage(item, user)) notFound();
+  if (!item || !canManage(item, user) || (item.status === 'removed' && user.role !== 'admin')) notFound();
   const initial = {
     title: item.title, creator: item.creator ?? '', description: item.description ?? '', type: item.type,
     language: item.language, year: item.year === null ? '' : String(item.year), license: item.license, tags: item.tags.join(', '),

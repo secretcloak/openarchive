@@ -19,6 +19,7 @@ const STATUS = {
   pending: { label: 'Waiting for review', cls: 'badge-pending' },
   approved: { label: 'Published', cls: 'badge-approved' },
   rejected: { label: 'Not accepted', cls: 'badge-rejected' },
+  removed: { label: 'Taken down', cls: 'badge-rejected' },
 } as const;
 
 export function StatusBadge({ status }: { status: keyof typeof STATUS }) {

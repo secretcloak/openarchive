@@ -1,0 +1,21 @@
+'use client';
+
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+
+/** Sections of the admin area. */
+export default function AdminTabs({ pending, openReports }: { pending: number; openReports: number }) {
+  const path = usePathname();
+  const tabs = [
+    { href: '/admin/review', label: `Uploads${pending ? ` (${pending})` : ''}` },
+    { href: '/admin/reports', label: `Reports${openReports ? ` (${openReports})` : ''}` },
+    { href: '/admin/archive', label: 'Web archive' },
+  ];
+  return (
+    <nav className="tabs admin-tabs" aria-label="Administration">
+      {tabs.map((t) => (
+        <Link key={t.href} href={t.href} aria-current={path.startsWith(t.href) ? 'page' : undefined}>{t.label}</Link>
+      ))}
+    </nav>
+  );
+}

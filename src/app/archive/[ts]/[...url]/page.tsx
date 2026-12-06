@@ -78,6 +78,8 @@ export default async function ReplayPage(props: Props) {
               {' · '}
               <a href={snap.url} rel="nofollow noopener noreferrer" target="_blank" className="replay-original">{snap.url}</a>
               {snap.httpStatus !== 200 && <> · <span className="badge badge-pending">HTTP {snap.httpStatus}</span></>}
+              {' · '}
+              <Link href={`/report?snapshot=${snap.id}`} className="replay-report">Report</Link>
             </p>
           </div>
           <nav className="replay-nav" aria-label="Other copies">

@@ -64,6 +64,7 @@ Before running `npm test` for the first time, create the test database: `created
 | Search | Ranked full-text search with filters (category, language, licence, year, tag) and sorting, all in the URL; small typos forgiven | FR-11 to FR-13 |
 | Uploads | Three-step upload wizard, open licences only, file type checked from the bytes, 50 MB limit, photo location data removed, owner edit and delete | FR-14, FR-15, NFR-13 |
 | Moderation | Review queue for administrators with approve and reject (with a reason) | FR-17 |
+| Reports and takedowns | Anyone can report an item or archived copy (copyright, abuse, private information, wrong details) and gets a reference number to check its status; an admin queue with the 48-hour target, take down or keep online with a note, and emails to reporters and uploaders | FR-16, FR-17 |
 | Web archive: capture | "Archive now" for any public page: queued, captured in headless Chromium with its styles, images and fonts, a screenshot and its text, with a live status page; respects robots.txt and `noarchive`; daily quota | FR-18, FR-19 |
 | Web archive: replay | Permanent `/archive/{timestamp}/{url}` links, a banner with older/newer copies and a citation, the copy shown in a locked-down frame (no scripts, no live web) | FR-20, FR-22 |
 | Web archive: timeline and compare | All copies of an address by year with thumbnails, other pages on the same site, and a word-by-word comparison of two copies | FR-21 |
@@ -79,7 +80,8 @@ src/
     search/, library/  Search and category browsing
     items/[slug]/      Item page, file viewer and download routes, edit form
     upload/            Upload wizard
-    admin/             Moderation queue and web archive settings
+    admin/             Moderation queue, reports and web archive settings
+    report/            Report form, confirmation and status lookup
     archive/, web/     Web archive: capture form and status, replay page, timeline, compare
     replay/            Serves archived pages and their files to the replay frame
     api/v1/            Public REST API (JSON, RFC 9457 errors)
@@ -104,6 +106,7 @@ docs/                  Deployment guide and API reference
 - **Strict Content Security Policy** with per-request nonces, HSTS, and no framing.
 - **Deny by default**: any page not listed as public in `src/lib/access.ts` needs a log-in, and every protected page re-checks the user on the server.
 - Append-only **audit log** in the database.
+- **Reports** keep only a shortened IP address (/24 or /48), and the status page shows nothing but the status to someone holding the reference.
 - **Web archive**: every request the capture browser makes (including redirects) is checked against private, loopback and cloud-metadata addresses after DNS resolution, so a capture cannot reach the server's own network. Archived pages are stored without scripts, frames or event handlers and replayed in a sandboxed frame with a `default-src 'none'` policy that only allows that copy's own files.
 - **Uploads**: type detected from the file's bytes (never its name), no HTML or SVG, stored outside the web root under their SHA-256 hash; images lose EXIF/GPS data; files are served with `nosniff` and a sandboxing CSP.
 
