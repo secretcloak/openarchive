@@ -11,8 +11,11 @@ import { pool } from '@/db';
 import { claimJob, completeJob, failJob, waitForJobs } from '@/lib/server/archive';
 import { CaptureError, capturePage } from '@/lib/server/capture';
 import { logger } from '@/lib/server/logger';
+import { runRetention } from '@/lib/server/retention';
 
 const IDLE_WAIT_MS = 15_000;
+const RETENTION_EVERY_MS = 60 * 60 * 1000;
+let lastRetention = 0;
 let stopping = false;
 let browser: Browser | null = null;
 
@@ -54,6 +57,11 @@ export async function drainQueue() {
 async function main() {
   logger.info('capture worker started');
   while (!stopping) {
+    // Housekeeping (NFR-16) rides along with the worker so no separate scheduler is needed
+    if (Date.now() - lastRetention > RETENTION_EVERY_MS) {
+      lastRetention = Date.now();
+      await runRetention().catch((err) => logger.error({ err }, 'retention run failed'));
+    }
     await drainQueue();
     if (!stopping) await waitForJobs(IDLE_WAIT_MS);
   }

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { headers } from 'next/headers';
 import { cache } from 'react';
 import CopyField from '@/components/CopyField';
 import Icon from '@/components/Icon';
@@ -24,6 +25,12 @@ export async function generateMetadata({ params }: PageProps<'/collections/[slug
     // Only public collections are meant to be found; link-only ones stay out of search engines
     robots: c.collection.visibility === 'public' ? undefined : { index: false, follow: false },
     alternates: { canonical: `/collections/${c.collection.slug}` },
+    openGraph: {
+      title: c.collection.title,
+      description: c.collection.description?.slice(0, 200) ?? undefined,
+      type: 'website',
+      url: `${env.APP_URL}/collections/${c.collection.slug}`,
+    },
   };
 }
 
@@ -35,8 +42,30 @@ export default async function CollectionPage({ params, searchParams }: PageProps
   const { collection, editable, items } = c;
   const url = `${env.APP_URL}/collections/${collection.slug}`;
   const vis = VISIBILITY_LABELS[collection.visibility];
+  const nonce = (await headers()).get('x-nonce') ?? undefined;
+  // schema.org description for search engines (FR-30); only public collections are indexable
+  const jsonLd = collection.visibility === 'public' ? {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: collection.title,
+    ...(collection.description ? { description: collection.description } : {}),
+    url,
+    dateModified: collection.updatedAt.toISOString(),
+    author: { '@type': 'Person', name: c.ownerDisplayName || c.ownerUsername },
+    mainEntity: {
+      '@type': 'ItemList',
+      numberOfItems: items.length,
+      itemListElement: items.slice(0, 100).map((it, i) => ({
+        '@type': 'ListItem', position: i + 1, url: `${env.APP_URL}/items/${it.slug}`, name: it.title,
+      })),
+    },
+  } : null;
   return (
     <div className="container">
+      {jsonLd && (
+        <script type="application/ld+json" nonce={nonce}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
+      )}
       <nav className="breadcrumbs" aria-label="Breadcrumb">
         <ol>
           <li>{editable ? <Link href="/account/collections">My collections</Link> : <Link href="/collections">Collections</Link>}</li>

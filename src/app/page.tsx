@@ -1,10 +1,12 @@
 import Link from 'next/link';
+import { headers } from 'next/headers';
 import Icon from '@/components/Icon';
 import { ItemGrid } from '@/components/ItemCard';
 import { CATEGORIES } from '@/lib/categories';
 import { formatCount } from '@/lib/library';
 import { homeLists, type ItemCard } from '@/lib/server/items';
 import { featuredCollection } from '@/lib/server/collections';
+import { env } from '@/lib/server/env';
 
 // Lists change with every upload and view, so render per request
 export const dynamic = 'force-dynamic';
@@ -31,9 +33,23 @@ const FEATURES = [
 ];
 
 export default async function HomePage() {
-  const [lists, featured] = await Promise.all([homeLists(), featuredCollection()]);
+  const [lists, featured, h] = await Promise.all([homeLists(), featuredCollection(), headers()]);
+  // Lets search engines show a search box for the site in their results (FR-30)
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: 'OpenArchive',
+    url: `${env.APP_URL}/`,
+    potentialAction: {
+      '@type': 'SearchAction',
+      target: { '@type': 'EntryPoint', urlTemplate: `${env.APP_URL}/search?q={search_term_string}` },
+      'query-input': 'required name=search_term_string',
+    },
+  };
   return (
     <>
+      <script type="application/ld+json" nonce={h.get('x-nonce') ?? undefined}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
       <section className="hero">
         <div className="container">
           <span className="eyebrow"><span className="dot" /> Free · Open licences · No trackers</span>

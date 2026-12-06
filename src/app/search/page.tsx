@@ -4,7 +4,8 @@ import { parseSearchParams } from '@/lib/library';
 
 export async function generateMetadata({ searchParams }: PageProps<'/search'>): Promise<Metadata> {
   const { q } = parseSearchParams(await searchParams);
-  return { title: q ? `“${q}” in the library` : 'Search the library' };
+  // Result lists are thin, ever-changing pages: let search engines follow them but not index them
+  return { title: q ? `“${q}” in the library` : 'Search the library', robots: q ? { index: false, follow: true } : undefined };
 }
 
 export default async function SearchPage({ searchParams }: PageProps<'/search'>) {

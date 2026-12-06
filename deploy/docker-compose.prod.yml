@@ -33,6 +33,7 @@ services:
       APP_URL: https://${DOMAIN}
       SMTP_URL: ${SMTP_URL:-}
       MAIL_FROM: ${MAIL_FROM:-OpenArchive <no-reply@example.org>}
+      CONTACT_EMAIL: ${CONTACT_EMAIL:-}
       LOG_LEVEL: ${LOG_LEVEL:-info}
     volumes:
       - storage:/data/storage

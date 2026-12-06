@@ -10,6 +10,7 @@ export const metadata: Metadata = {
     'OpenArchive is a free digital library and web archive. Find, cite and share openly licensed books, audio, video, images and software, and keep dated copies of web pages.',
   applicationName: 'OpenArchive',
   openGraph: { siteName: 'OpenArchive', type: 'website', locale: 'en_GB' },
+  twitter: { card: 'summary_large_image' },
 };
 
 export const viewport: Viewport = {
