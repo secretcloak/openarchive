@@ -1,4 +1,5 @@
-# Production: Caddy (automatic HTTPS) -> Next.js app -> PostgreSQL, plus daily database backups.
+# Production: Caddy (automatic HTTPS) -> Next.js app -> PostgreSQL, a capture worker for the
+# web archive, and daily database backups.
 # See docs/DEPLOYMENT.md. From this folder:
 #   cp .env.example .env      # then fill it in
 #   docker compose -f docker-compose.prod.yml up -d --build
@@ -41,6 +42,27 @@ services:
     # Not published to the internet: only Caddy talks to it
     expose:
       - "3000"
+
+  # Web archive capture worker (headless Chromium). Scale with: docker compose ... up -d --scale worker=2
+  worker:
+    build:
+      context: ..
+      dockerfile: Dockerfile.worker
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgres://openarchive:${POSTGRES_PASSWORD}@db:5432/openarchive
+      APP_URL: https://${DOMAIN}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    volumes:
+      - storage:/data/storage
+    # Chromium needs more shared memory than Docker's 64 MB default
+    shm_size: 1gb
+    mem_limit: 2g
+    depends_on:
+      db:
+        condition: service_healthy
+      app:
+        condition: service_healthy # the app applies database migrations on start
 
   db:
     image: postgres:17

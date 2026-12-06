@@ -13,6 +13,7 @@ Course 313 Web Engineering group project by team **Folk Valley**: Luqman Shahzad
 | Framework | [Next.js 16](https://nextjs.org) (App Router, React 19, TypeScript) | Server-rendered React pages, server actions for forms, one codebase for UI and API |
 | Database | PostgreSQL 17 with [Drizzle ORM](https://orm.drizzle.team) | Relational data, full-text search and typed queries with versioned SQL migrations |
 | Auth | Own implementation: Argon2id, server-side sessions, rate limiting | Meets the SRS security requirements (NFR-10 to NFR-12) without third-party services |
+| Web archive | [Playwright](https://playwright.dev) headless Chromium in a separate worker, PostgreSQL job queue (`SKIP LOCKED` + `LISTEN/NOTIFY`) | Captures pages as a real browser shows them, without extra queue infrastructure |
 | Testing | Vitest (unit and integration), Playwright + axe (browser and accessibility) | Real PostgreSQL in tests, WCAG 2.2 AA checks |
 | Delivery | Docker, Caddy (automatic HTTPS), GitHub Actions CI | One-command production deployment on any server |
 
@@ -27,7 +28,10 @@ npm install
 npm run db:migrate            # create the tables
 npm run db:seed               # optional: an admin account and 11 demo items
 npm run dev                   # http://localhost:3000
+npm run worker                # in a second terminal: captures pages for the web archive
 ```
+
+The worker needs a Chromium build. Install one once with `npx playwright install chromium`, or point it at an installed Chrome with `PW_CHANNEL=chrome`.
 
 In development, account emails (confirmation and password reset links) are printed in the terminal instead of being sent.
 
@@ -41,7 +45,9 @@ In development, account emails (confirmation and password reset links) are print
 | `npm run build` / `npm start` | Production build and server |
 | `npm run lint` / `npm run typecheck` | ESLint and TypeScript checks |
 | `npm test` | Unit and integration tests (needs PostgreSQL; uses the `openarchive_test` database) |
-| `npm run test:e2e` | Browser and accessibility tests against a production build |
+| `npm run worker` | Start the web archive capture worker (development) |
+| `npm run build:worker` | Bundle the worker into `dist/worker.mjs` (used by `Dockerfile.worker` and the browser tests) |
+| `npm run test:e2e` | Browser and accessibility tests against a production build (run `npm run build` and `npm run build:worker` first) |
 | `npm run db:generate` | Create a SQL migration after changing `src/db/schema.ts` |
 | `npm run db:migrate` | Apply migrations |
 | `npm run db:seed` | Create an admin account and demo library items (skips items if the library is not empty) |
@@ -58,7 +64,11 @@ Before running `npm test` for the first time, create the test database: `created
 | Search | Ranked full-text search with filters (category, language, licence, year, tag) and sorting, all in the URL; small typos forgiven | FR-11 to FR-13 |
 | Uploads | Three-step upload wizard, open licences only, file type checked from the bytes, 50 MB limit, photo location data removed, owner edit and delete | FR-14, FR-15, NFR-13 |
 | Moderation | Review queue for administrators with approve and reject (with a reason) | FR-17 |
-| API | `GET /api/v1/items` and `/api/v1/items/{id}`, see [docs/API.md](docs/API.md) | FR-28 |
+| Web archive: capture | "Archive now" for any public page: queued, captured in headless Chromium with its styles, images and fonts, a screenshot and its text, with a live status page; respects robots.txt and `noarchive`; daily quota | FR-18, FR-19 |
+| Web archive: replay | Permanent `/archive/{timestamp}/{url}` links, a banner with older/newer copies and a citation, the copy shown in a locked-down frame (no scripts, no live web) | FR-20, FR-22 |
+| Web archive: timeline and compare | All copies of an address by year with thumbnails, other pages on the same site, and a word-by-word comparison of two copies | FR-21 |
+| Web archive: administration | Exclude a site at its owner's request (hides existing copies and blocks new ones), hide single copies, queue overview | FR-17 |
+| API | Library items, archived copies, comparisons and capture jobs, see [docs/API.md](docs/API.md) | FR-28 |
 
 ## Project structure
 
@@ -69,18 +79,21 @@ src/
     search/, library/  Search and category browsing
     items/[slug]/      Item page, file viewer and download routes, edit form
     upload/            Upload wizard
-    admin/review/      Moderation queue
+    admin/             Moderation queue and web archive settings
+    archive/, web/     Web archive: capture form and status, replay page, timeline, compare
+    replay/            Serves archived pages and their files to the replay frame
     api/v1/            Public REST API (JSON, RFC 9457 errors)
     healthz/           Health check for monitoring
   components/          Shared UI components
   db/                  Drizzle schema, client and SQL migrations
   lib/                 Shared code; lib/server/ is server-only (auth, sessions, items, storage, rate limits)
   proxy.ts             Runs before each request: security headers and access rules
+  worker/              Web archive capture worker (headless Chromium)
 scripts/               Demo data (db:seed) and the standalone start script
 tests/                 Vitest unit and integration tests
 e2e/                   Playwright browser and accessibility tests
 deploy/                Production Docker Compose, Caddy config
-docs/                  Deployment guide
+docs/                  Deployment guide and API reference
 ```
 
 ## Security at a glance
@@ -91,6 +104,7 @@ docs/                  Deployment guide
 - **Strict Content Security Policy** with per-request nonces, HSTS, and no framing.
 - **Deny by default**: any page not listed as public in `src/lib/access.ts` needs a log-in, and every protected page re-checks the user on the server.
 - Append-only **audit log** in the database.
+- **Web archive**: every request the capture browser makes (including redirects) is checked against private, loopback and cloud-metadata addresses after DNS resolution, so a capture cannot reach the server's own network. Archived pages are stored without scripts, frames or event handlers and replayed in a sandboxed frame with a `default-src 'none'` policy that only allows that copy's own files.
 - **Uploads**: type detected from the file's bytes (never its name), no HTML or SVG, stored outside the web root under their SHA-256 hash; images lose EXIF/GPS data; files are served with `nosniff` and a sandboxing CSP.
 
 ## Deployment

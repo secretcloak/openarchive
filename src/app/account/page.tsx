@@ -17,12 +17,16 @@ export default async function AccountPage() {
         <p>Your account, uploads and, soon, collections and archive requests.</p>
       </header>
       <div className="side-card">
-        <h2>Library</h2>
+        <h2>Library and archive</h2>
         <div className="account-links">
           <Link className="btn" href="/upload"><Icon name="upload" /> Upload an item</Link>
           <Link className="btn btn-secondary" href="/account/uploads">My uploads</Link>
+          <Link className="btn btn-secondary" href="/account/captures">My archived pages</Link>
           {user.role === 'admin' && (
-            <Link className="btn btn-secondary" href="/admin/review">Review uploads{pending > 0 && ` (${pending})`}</Link>
+            <>
+              <Link className="btn btn-secondary" href="/admin/review">Review uploads{pending > 0 && ` (${pending})`}</Link>
+              <Link className="btn btn-secondary" href="/admin/archive">Web archive settings</Link>
+            </>
           )}
         </div>
       </div>

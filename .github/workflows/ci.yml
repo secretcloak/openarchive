@@ -37,14 +37,16 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
+      # The web archive tests capture pages in a real headless Chromium
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
       - name: Create test database
         run: PGPASSWORD=openarchive psql -h localhost -U openarchive -c 'CREATE DATABASE openarchive_test'
       - run: npm test -- --coverage
       - run: npm run db:migrate
       - run: npm run db:seed # demo items for the browser tests
       - run: npm run build
-      - name: Install Playwright Chromium
-        run: npx playwright install --with-deps chromium
+      - run: npm run build:worker
       - name: End-to-end and accessibility tests
         run: npm run test:e2e
         env:
@@ -69,5 +71,13 @@ jobs:
           context: .
           push: false
           tags: openarchive:ci
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          cache-from: type=gha,scope=app
+          cache-to: type=gha,mode=max,scope=app
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile.worker
+          push: false
+          tags: openarchive-worker:ci
+          cache-from: type=gha,scope=worker
+          cache-to: type=gha,mode=max,scope=worker

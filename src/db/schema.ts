@@ -4,7 +4,7 @@
  */
 import { sql, type SQL } from 'drizzle-orm';
 import {
-  bigserial, bigint, char, customType, date, index, integer, jsonb, pgTable, primaryKey, smallint, text, timestamp,
+  bigserial, bigint, boolean, char, customType, date, index, integer, jsonb, pgTable, primaryKey, smallint, text, timestamp,
   uniqueIndex, varchar,
 } from 'drizzle-orm/pg-core';
 
@@ -161,3 +161,79 @@ export const itemDailyStats = pgTable(
 );
 
 export type Item = typeof items.$inferSelect;
+
+// ---------- Web archive (FR-18 to FR-24) ----------
+
+export const CAPTURE_STATUSES = ['queued', 'processing', 'done', 'failed'] as const;
+
+/** One stored file of a snapshot, listed in its manifest (FR-19). */
+export type ManifestEntry = { url: string; sha256: string; mime: string; size: number };
+
+/** Archived copies of a web page at one moment (FR-19). */
+export const snapshots = pgTable(
+  'snapshots',
+  {
+    id: bigserial('id', { mode: 'number' }).primaryKey(),
+    // The address as submitted (normalised) and the lookup key shared by all its copies
+    url: text('url').notNull(),
+    urlKey: text('url_key').notNull(),
+    host: varchar('host', { length: 253 }).notNull(),
+    finalUrl: text('final_url').notNull(),
+    capturedAt: timestamp('captured_at', { withTimezone: true }).notNull().defaultNow(),
+    httpStatus: smallint('http_status').notNull(),
+    title: varchar('title', { length: 300 }),
+    htmlSha256: char('html_sha256', { length: 64 }).notNull().references(() => resources.sha256),
+    screenshotSha256: char('screenshot_sha256', { length: 64 }).references(() => resources.sha256),
+    // Visible text, for search and compare (FR-21); capped at 1 MB
+    text: text('text').notNull().default(''),
+    manifest: jsonb('manifest').$type<ManifestEntry[]>().notNull().default([]),
+    totalBytes: bigint('total_bytes', { mode: 'number' }).notNull().default(0),
+    capturedBy: bigint('captured_by', { mode: 'number' }).references(() => users.id, { onDelete: 'set null' }),
+    hidden: boolean('hidden').notNull().default(false),
+    hiddenReason: varchar('hidden_reason', { length: 500 }),
+  },
+  (t) => [
+    index('snapshots_key_time_idx').on(t.urlKey, t.capturedAt),
+    index('snapshots_host_idx').on(t.host),
+    index('snapshots_time_idx').on(t.capturedAt),
+  ],
+);
+
+/** Capture jobs, a small PostgreSQL-backed queue (FR-18). */
+export const captures = pgTable(
+  'captures',
+  {
+    id: bigserial('id', { mode: 'number' }).primaryKey(),
+    userId: bigint('user_id', { mode: 'number' }).references(() => users.id, { onDelete: 'set null' }),
+    url: text('url').notNull(),
+    urlKey: text('url_key').notNull(),
+    status: text('status', { enum: CAPTURE_STATUSES }).notNull().default('queued'),
+    error: varchar('error', { length: 500 }),
+    attempts: smallint('attempts').notNull().default(0),
+    runAfter: timestamp('run_after', { withTimezone: true }).notNull().defaultNow(),
+    startedAt: timestamp('started_at', { withTimezone: true }),
+    finishedAt: timestamp('finished_at', { withTimezone: true }),
+    snapshotId: bigint('snapshot_id', { mode: 'number' }).references(() => snapshots.id, { onDelete: 'set null' }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index('captures_queue_idx').on(t.status, t.runAfter),
+    index('captures_user_idx').on(t.userId, t.createdAt),
+  ],
+);
+
+/** Sites whose owners asked not to be archived (FR-22). Matches the host and its subdomains. */
+export const archiveExclusions = pgTable(
+  'archive_exclusions',
+  {
+    id: bigserial('id', { mode: 'number' }).primaryKey(),
+    host: varchar('host', { length: 253 }).notNull(),
+    reason: varchar('reason', { length: 500 }),
+    createdBy: bigint('created_by', { mode: 'number' }).references(() => users.id, { onDelete: 'set null' }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex('archive_exclusions_host_idx').on(t.host)],
+);
+
+export type Snapshot = typeof snapshots.$inferSelect;
+export type Capture = typeof captures.$inferSelect;
