@@ -10,7 +10,18 @@
       <ul class="nav-list">
         <li><a href="/library/texts">Library</a></li>
         <li><a href="/archive/new">Web Archive</a></li>
-        <li><a href="/login">Log in</a></li>
+        <% if (user) { %>
+          <li><a href="/account"><%= user.display_name || user.username %></a></li>
+          <li>
+            <form method="post" action="/logout" class="inline-form">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <button type="submit" class="link-button">Log out</button>
+            </form>
+          </li>
+        <% } else { %>
+          <li><a href="/login">Log in</a></li>
+          <li><a href="/register">Register</a></li>
+        <% } %>
       </ul>
     </nav>
   </div>

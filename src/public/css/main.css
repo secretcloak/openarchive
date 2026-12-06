@@ -35,3 +35,14 @@ button { min-height: 44px; padding: .5rem 1rem; border: 0; border-radius: var(--
 .category-card { display: block; padding: 1.5rem; border: 1px solid var(--color-border); border-radius: var(--radius); text-decoration: none; font-weight: 600; }
 
 .site-footer { margin-top: 3rem; border-top: 1px solid var(--color-border); padding-block: 1.5rem; color: var(--color-muted); }
+
+/* Forms */
+.form-page { max-width: 28rem; padding-block: 2rem; }
+.field { display: flex; flex-direction: column; gap: .25rem; margin-bottom: 1rem; }
+.field input { min-height: 44px; padding: .5rem; border: 1px solid var(--color-border); border-radius: var(--radius); font: inherit; }
+.field input[aria-invalid="true"] { border-color: #b42318; }
+.field-hint { margin: 0; color: var(--color-muted); font-size: .9rem; }
+.field-error { margin: 0; color: #b42318; font-size: .9rem; }
+.alert { padding: .75rem 1rem; border-left: 4px solid #b42318; background: #fef3f2; }
+.inline-form { display: inline; }
+.link-button { min-height: auto; padding: 0; background: none; color: var(--color-primary); text-decoration: underline; font: inherit; }

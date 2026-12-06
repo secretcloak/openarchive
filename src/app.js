@@ -8,8 +8,11 @@ const { randomUUID } = require('node:crypto');
 const logger = require('./logger');
 const { securityHeaders } = require('./middleware/security');
 const { notFound, errorHandler } = require('./middleware/problem');
+const { sessionMiddleware } = require('./middleware/session');
+const { csrfToken, csrfProtection } = require('./middleware/csrf');
+const { loadUser, enforceAccess } = require('./middleware/auth');
 
-function createApp() {
+function createApp(options = {}) {
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', 1); // behind Nginx
@@ -31,6 +34,14 @@ function createApp() {
   });
 
   app.use(require('./routes/health'));
+
+  app.use(sessionMiddleware({ store: options.sessionStore }));
+  app.use(csrfToken);
+  app.use(loadUser);
+  app.use(enforceAccess); // 401/403 before anything else (FR-03)
+  app.use(csrfProtection);
+
+  app.use(require('./routes/auth').createAuthRouter());
   app.use('/api/v1', require('./routes/api'));
   app.use(require('./routes/pages'));
 
