@@ -19,6 +19,8 @@ const RESET_TTL_MS = 60 * 60 * 1000; // 1 h (FR-02)
 // OWASP-recommended Argon2id settings
 const ARGON_OPTIONS = { type: argon2.argon2id, memoryCost: 19456, timeCost: 2, parallelism: 1 } as const;
 
+export const hashPassword = (password: string) => argon2.hash(password, ARGON_OPTIONS);
+
 export type PublicUser = Pick<User, 'id' | 'username' | 'email' | 'role' | 'status' | 'displayName'>;
 
 export class FormError extends Error {

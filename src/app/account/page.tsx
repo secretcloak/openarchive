@@ -1,17 +1,31 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
+import Icon from '@/components/Icon';
 import { requireUser } from '@/lib/server/dal';
+import { countPending } from '@/lib/server/items';
 import { logoutAction } from '../(auth)/actions';
 
 export const metadata: Metadata = { title: 'My account', robots: { index: false } };
 
 export default async function AccountPage() {
   const user = await requireUser();
+  const pending = user.role === 'admin' ? await countPending() : 0;
   return (
     <div className="container">
       <header className="page-head">
         <h1>Hello, {user.displayName || user.username}</h1>
-        <p>This is your account. Uploads, collections and archive requests will appear here.</p>
+        <p>Your account, uploads and, soon, collections and archive requests.</p>
       </header>
+      <div className="side-card">
+        <h2>Library</h2>
+        <div className="account-links">
+          <Link className="btn" href="/upload"><Icon name="upload" /> Upload an item</Link>
+          <Link className="btn btn-secondary" href="/account/uploads">My uploads</Link>
+          {user.role === 'admin' && (
+            <Link className="btn btn-secondary" href="/admin/review">Review uploads{pending > 0 && ` (${pending})`}</Link>
+          )}
+        </div>
+      </div>
       <div className="side-card">
         <h2>Account details</h2>
         <dl className="meta-list">

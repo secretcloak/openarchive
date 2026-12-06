@@ -69,6 +69,8 @@ docker compose -f docker-compose.prod.yml exec db \
   psql -U openarchive -c "UPDATE users SET role = 'admin' WHERE username = 'your-username';"
 ```
 
+Log out and back in. Uploads wait in the review queue at `/admin/review` until an administrator approves them.
+
 ## Everyday operations
 
 | Task | Command (run in `deploy/`) |
@@ -81,6 +83,15 @@ docker compose -f docker-compose.prod.yml exec db \
 ## Backups
 
 The `backup` service saves a compressed copy of the database every day into `deploy/backups/`, keeping 14 daily, 4 weekly and 6 monthly copies. Copy that folder off the server regularly (for example with `rsync` or your VPS provider's snapshot feature).
+
+Uploaded files live in the `storage` Docker volume, not in the database. Back it up as well, for example once a day:
+
+```bash
+docker run --rm -v deploy_storage:/data -v "$PWD/backups:/backup" alpine \
+  tar czf /backup/storage-$(date +%F).tar.gz -C /data .
+```
+
+(Run `docker volume ls` to check the volume's exact name.)
 
 To restore a backup:
 

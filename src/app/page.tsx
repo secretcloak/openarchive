@@ -1,6 +1,25 @@
 import Link from 'next/link';
 import Icon from '@/components/Icon';
+import { ItemGrid } from '@/components/ItemCard';
 import { CATEGORIES } from '@/lib/categories';
+import { formatCount } from '@/lib/library';
+import { homeLists, type ItemCard } from '@/lib/server/items';
+
+// Lists change with every upload and view, so render per request
+export const dynamic = 'force-dynamic';
+
+function Shelf({ id, title, items, more }: { id: string; title: string; items: ItemCard[]; more: string }) {
+  if (items.length === 0) return null;
+  return (
+    <section className="section container" aria-labelledby={id}>
+      <div className="section-head">
+        <h2 id={id}>{title}</h2>
+        <Link href={more}>See more →</Link>
+      </div>
+      <ItemGrid items={items.slice(0, 4)} />
+    </section>
+  );
+}
 
 const FEATURES = [
   { icon: 'search', title: 'Discover', text: 'Find any item in seconds with fast, filterable search.' },
@@ -10,7 +29,8 @@ const FEATURES = [
   { icon: 'access', title: 'Include', text: 'Accessible, responsive and friendly to slow connections.' },
 ];
 
-export default function HomePage() {
+export default async function HomePage() {
+  const lists = await homeLists();
   return (
     <>
       <section className="hero">
@@ -35,8 +55,19 @@ export default function HomePage() {
               </span>
             ))}
           </p>
+          {lists.total > 0 && (
+            <div className="hero-stats">
+              <div><strong>{formatCount(lists.total)}</strong><span>open items</span></div>
+              {CATEGORIES.filter((c) => lists.categoryCounts[c.slug] > 0).slice(0, 3).map((c) => (
+                <div key={c.slug}><strong>{formatCount(lists.categoryCounts[c.slug])}</strong><span>{c.name.toLowerCase()}</span></div>
+              ))}
+            </div>
+          )}
         </div>
       </section>
+
+      <Shelf id="trending-heading" title="Trending this week" items={lists.trending} more="/search?sort=views" />
+      <Shelf id="recent-heading" title="Recently added" items={lists.recent} more="/search?sort=newest" />
 
       <section className="section container" aria-labelledby="categories-heading">
         <div className="section-head">
@@ -50,11 +81,14 @@ export default function HomePage() {
                 <span className="cat-icon"><Icon name={c.slug} /></span>
                 <strong>{c.name}</strong>
                 <span>{c.description}</span>
+                <span className="cat-count">{formatCount(lists.categoryCounts[c.slug])} {lists.categoryCounts[c.slug] === 1 ? 'item' : 'items'}</span>
               </Link>
             </li>
           ))}
         </ul>
       </section>
+
+      <Shelf id="popular-heading" title="Most viewed" items={lists.popular} more="/search?sort=views" />
 
       <section className="section container" aria-labelledby="features-heading">
         <div className="section-head"><h2 id="features-heading">Built on trust</h2></div>

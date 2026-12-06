@@ -41,6 +41,7 @@ jobs:
         run: PGPASSWORD=openarchive psql -h localhost -U openarchive -c 'CREATE DATABASE openarchive_test'
       - run: npm test -- --coverage
       - run: npm run db:migrate
+      - run: npm run db:seed # demo items for the browser tests
       - run: npm run build
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
