@@ -3,18 +3,19 @@ import Link from 'next/link';
 import Icon from '@/components/Icon';
 import { requireUser } from '@/lib/server/dal';
 import { countPending } from '@/lib/server/items';
+import { countOpenReports } from '@/lib/server/reports';
 import { logoutAction } from '../(auth)/actions';
 
 export const metadata: Metadata = { title: 'My account', robots: { index: false } };
 
 export default async function AccountPage() {
   const user = await requireUser();
-  const pending = user.role === 'admin' ? await countPending() : 0;
+  const [pending, openReports] = user.role === 'admin' ? await Promise.all([countPending(), countOpenReports()]) : [0, 0];
   return (
     <div className="container">
       <header className="page-head">
         <h1>Hello, {user.displayName || user.username}</h1>
-        <p>Your account, uploads and, soon, collections and archive requests.</p>
+        <p>Your account, uploads and archived pages.</p>
       </header>
       <div className="side-card">
         <h2>Library and archive</h2>
@@ -25,6 +26,7 @@ export default async function AccountPage() {
           {user.role === 'admin' && (
             <>
               <Link className="btn btn-secondary" href="/admin/review">Review uploads{pending > 0 && ` (${pending})`}</Link>
+              <Link className="btn btn-secondary" href="/admin/reports">Reports{openReports > 0 && ` (${openReports})`}</Link>
               <Link className="btn btn-secondary" href="/admin/archive">Web archive settings</Link>
             </>
           )}

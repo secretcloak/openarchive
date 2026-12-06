@@ -4,7 +4,7 @@ import { unlink } from 'node:fs/promises';
 import { and, asc, desc, eq, gte, lte, sql, type SQL } from 'drizzle-orm';
 import { z } from 'zod';
 import { db, schema } from '@/db';
-import { ITEM_TYPES } from '@/db/schema';
+import { ITEM_STATUSES, ITEM_TYPES } from '@/db/schema';
 import { CATEGORIES } from '@/lib/categories';
 import { fieldErrors, type FieldErrors } from '@/lib/validation';
 import { LANGUAGES, getLicense, parseTags, type SearchParams } from '@/lib/library';
@@ -108,7 +108,7 @@ const cardColumns = {
 };
 export type ItemCard = {
   id: number; slug: string; title: string; creator: string | null; type: (typeof ITEM_TYPES)[number];
-  year: number | null; license: string; mime: string; status: 'pending' | 'approved' | 'rejected';
+  year: number | null; license: string; mime: string; status: (typeof ITEM_STATUSES)[number];
   viewCount: number; downloadCount: number; createdAt: Date; publishedAt: Date | null; ownerUsername: string | null;
 };
 
@@ -298,6 +298,8 @@ export async function countPending() {
 export async function updateItem(slug: string, user: PublicUser, input: Record<string, unknown>) {
   const item = await getItem(slug, user);
   if (!item || !canManage(item, user)) return null;
+  // A taken-down item stays down: only an administrator can change it (FR-16)
+  if (item.status === 'removed' && user.role !== 'admin') return null;
   const m = validateMetadata(input, { requireDeclaration: false });
   const isAdmin = user.role === 'admin';
   const [row] = await db

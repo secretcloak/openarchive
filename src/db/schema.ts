@@ -88,7 +88,8 @@ export type User = typeof users.$inferSelect;
 /* ------------------------------------------------------------------ Library */
 
 export const ITEM_TYPES = ['texts', 'audio', 'video', 'images', 'software'] as const;
-export const ITEM_STATUSES = ['pending', 'approved', 'rejected'] as const;
+// 'removed': taken down after a report (FR-16, FR-17)
+export const ITEM_STATUSES = ['pending', 'approved', 'rejected', 'removed'] as const;
 
 /**
  * Content-addressed file store: each file is kept once under its SHA-256 hash, which is also
@@ -237,3 +238,41 @@ export const archiveExclusions = pgTable(
 
 export type Snapshot = typeof snapshots.$inferSelect;
 export type Capture = typeof captures.$inferSelect;
+
+export const REPORT_REASONS = ['copyright', 'abuse', 'privacy', 'error', 'other'] as const;
+export const REPORT_STATUSES = ['open', 'actioned', 'dismissed'] as const;
+
+/**
+ * Reports from visitors about a library item or an archived copy (FR-16), handled in the admin
+ * queue (FR-17). Exactly one target is set. Only a shortened IP is kept (NFR-16).
+ */
+export const reports = pgTable(
+  'reports',
+  {
+    id: bigserial('id', { mode: 'number' }).primaryKey(),
+    reference: varchar('reference', { length: 20 }).notNull(),
+    itemId: bigint('item_id', { mode: 'number' }).references(() => items.id, { onDelete: 'set null' }),
+    snapshotId: bigint('snapshot_id', { mode: 'number' }).references(() => snapshots.id, { onDelete: 'set null' }),
+    // Kept so the report still makes sense if its target is deleted
+    targetLabel: varchar('target_label', { length: 300 }).notNull(),
+    reason: text('reason', { enum: REPORT_REASONS }).notNull(),
+    details: text('details').notNull(),
+    reporterName: varchar('reporter_name', { length: 120 }),
+    reporterEmail: varchar('reporter_email', { length: 254 }),
+    reporterId: bigint('reporter_id', { mode: 'number' }).references(() => users.id, { onDelete: 'set null' }),
+    ipPrefix: varchar('ip_prefix', { length: 64 }),
+    status: text('status', { enum: REPORT_STATUSES }).notNull().default('open'),
+    resolution: varchar('resolution', { length: 1000 }),
+    handledBy: bigint('handled_by', { mode: 'number' }).references(() => users.id, { onDelete: 'set null' }),
+    handledAt: timestamp('handled_at', { withTimezone: true }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex('reports_reference_idx').on(t.reference),
+    index('reports_queue_idx').on(t.status, t.createdAt),
+    index('reports_item_idx').on(t.itemId),
+    index('reports_snapshot_idx').on(t.snapshotId),
+  ],
+);
+
+export type Report = typeof reports.$inferSelect;

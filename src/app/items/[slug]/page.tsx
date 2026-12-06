@@ -89,6 +89,11 @@ export default async function ItemPage({ params, searchParams }: PageProps<'/ite
           Your changes are saved.{item.status === 'pending' && ' The item is back in the review queue and will be public again once approved.'}
         </Notice>
       )}
+      {manage && item.status === 'removed' && (
+        <Notice kind="error">
+          <strong>This item was taken down after a report.</strong> {item.rejectionReason} Only you and administrators can see it. Contact us if you think this was a mistake.
+        </Notice>
+      )}
       {manage && item.status === 'rejected' && (
         <Notice kind="error">
           <strong>This upload was not accepted.</strong> {item.rejectionReason} You can edit the details and send it for review again.
@@ -190,11 +195,19 @@ export default async function ItemPage({ params, searchParams }: PageProps<'/ite
             </div>
           </div>
 
+          {item.status === 'approved' && (
+            <p className="report-link">
+              <Link href={`/report?item=${encodeURIComponent(item.slug)}`}><Icon name="flag" /> Report a problem with this item</Link>
+            </p>
+          )}
+
           {manage && (
             <div className="side-card">
               <h2>{viewer?.id === item.ownerId ? 'Your upload' : 'Manage item'}</h2>
               <div className="side-actions">
-                <Link className="btn btn-secondary btn-block" href={`/items/${item.slug}/edit`}>Edit details</Link>
+                {(item.status !== 'removed' || viewer?.role === 'admin') && (
+                  <Link className="btn btn-secondary btn-block" href={`/items/${item.slug}/edit`}>Edit details</Link>
+                )}
                 <details className="confirm">
                   <summary className="btn btn-danger btn-block">Delete…</summary>
                   <form action={deleteItemAction.bind(null, item.slug)}>
