@@ -4,6 +4,7 @@ import { ItemGrid } from '@/components/ItemCard';
 import { CATEGORIES } from '@/lib/categories';
 import { formatCount } from '@/lib/library';
 import { homeLists, type ItemCard } from '@/lib/server/items';
+import { featuredCollection } from '@/lib/server/collections';
 
 // Lists change with every upload and view, so render per request
 export const dynamic = 'force-dynamic';
@@ -30,7 +31,7 @@ const FEATURES = [
 ];
 
 export default async function HomePage() {
-  const lists = await homeLists();
+  const [lists, featured] = await Promise.all([homeLists(), featuredCollection()]);
   return (
     <>
       <section className="hero">
@@ -68,6 +69,20 @@ export default async function HomePage() {
 
       <Shelf id="trending-heading" title="Trending this week" items={lists.trending} more="/search?sort=views" />
       <Shelf id="recent-heading" title="Recently added" items={lists.recent} more="/search?sort=newest" />
+
+      {featured && (
+        <section className="section container" aria-labelledby="featured-heading">
+          <div className="section-head">
+            <div>
+              <span className="eyebrow"><span className="dot" /> Featured collection</span>
+              <h2 id="featured-heading">{featured.title}</h2>
+              {featured.description && <p className="muted featured-desc">{featured.description.slice(0, 200)}</p>}
+            </div>
+            <Link href={`/collections/${featured.slug}`}>See all {featured.itemCount} items →</Link>
+          </div>
+          <ItemGrid items={featured.items} />
+        </section>
+      )}
 
       <section className="section container" aria-labelledby="categories-heading">
         <div className="section-head">

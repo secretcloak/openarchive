@@ -18,6 +18,7 @@ export default async function Header() {
         <nav className="main-nav" aria-label="Main">
           <ul className="nav-list">
             <li><NavLink href="/search" prefixes={['/search', '/library', '/items']}>Library</NavLink></li>
+            <li><NavLink href="/collections" prefixes={['/collections']}>Collections</NavLink></li>
             <li><NavLink href="/archive" prefixes={['/archive', '/web']}>Web Archive</NavLink></li>
             {user ? (
               <>

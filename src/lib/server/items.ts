@@ -90,7 +90,7 @@ export function slugify(title: string) {
 }
 
 // Columns shown on cards and lists
-const cardColumns = {
+export const cardColumns = {
   id: items.id,
   slug: items.slug,
   title: items.title,

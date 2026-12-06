@@ -64,6 +64,7 @@ Before running `npm test` for the first time, create the test database: `created
 | Search | Ranked full-text search with filters (category, language, licence, year, tag) and sorting, all in the URL; small typos forgiven | FR-11 to FR-13 |
 | Uploads | Three-step upload wizard, open licences only, file type checked from the bytes, 50 MB limit, photo location data removed, owner edit and delete | FR-14, FR-15, NFR-13 |
 | Moderation | Review queue for administrators with approve and reject (with a reason) | FR-17 |
+| Favorites and collections | Save items to favorites; group them into collections that are private, shared by link, or public, with a note per item; public collections are listed at `/collections` and an administrator can feature one on the home page | FR-25 |
 | Reports and takedowns | Anyone can report an item or archived copy (copyright, abuse, private information, wrong details) and gets a reference number to check its status; an admin queue with the 48-hour target, take down or keep online with a note, and emails to reporters and uploaders | FR-16, FR-17 |
 | Web archive: capture | "Archive now" for any public page: queued, captured in headless Chromium with its styles, images and fonts, a screenshot and its text, with a live status page; respects robots.txt and `noarchive`; daily quota | FR-18, FR-19 |
 | Web archive: replay | Permanent `/archive/{timestamp}/{url}` links, a banner with older/newer copies and a citation, the copy shown in a locked-down frame (no scripts, no live web) | FR-20, FR-22 |
@@ -82,6 +83,7 @@ src/
     upload/            Upload wizard
     admin/             Moderation queue, reports and web archive settings
     report/            Report form, confirmation and status lookup
+    collections/       Public collections, collection pages and editing
     archive/, web/     Web archive: capture form and status, replay page, timeline, compare
     replay/            Serves archived pages and their files to the replay frame
     api/v1/            Public REST API (JSON, RFC 9457 errors)
