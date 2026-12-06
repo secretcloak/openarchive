@@ -2,72 +2,83 @@
 
 > Keep knowledge alive: every link preserved, every source verifiable.
 
-OpenArchive is a free digital library and web archive inspired by the Internet Archive. It brings together a **Digital Library** of openly licensed texts, audio, video, images and software, and a **Web Archive** that saves dated snapshots of public web pages. A trust layer connects both: licence badges, SHA-256 fingerprints and one-click citations.
+OpenArchive is a free digital library and web archive inspired by the Internet Archive. It combines a **Digital Library** of openly licensed texts, audio, video, images and software with a **Web Archive** that saves dated snapshots of public web pages. A trust layer connects both: licence badges, SHA-256 fingerprints and one-click citations.
 
 Course 313 Web Engineering group project by team **Folk Valley**: Luqman Shahzad (team lead) and Ahmed Ali.
 
 ## Tech stack
 
-| Tier | Technology |
-| --- | --- |
-| Presentation | Server-rendered HTML5 (EJS) + CSS3, progressive-enhancement JavaScript, PWA |
-| Application | Node.js 22 LTS, Express 5, REST API at `/api/v1`, pg-boss job queue, Playwright capture worker |
-| Data | PostgreSQL 16 (relational data, full-text search, job queue), content-addressed file store (SHA-256) |
-| Quality | Jest + Supertest, ESLint, GitHub Actions CI, Docker Compose |
+| Layer | Technology | Why |
+| --- | --- | --- |
+| Framework | [Next.js 16](https://nextjs.org) (App Router, React 19, TypeScript) | Server-rendered React pages, server actions for forms, one codebase for UI and API |
+| Database | PostgreSQL 17 with [Drizzle ORM](https://orm.drizzle.team) | Relational data, full-text search and typed queries with versioned SQL migrations |
+| Auth | Own implementation: Argon2id, server-side sessions, rate limiting | Meets the SRS security requirements (NFR-10 to NFR-12) without third-party services |
+| Testing | Vitest (unit and integration), Playwright + axe (browser and accessibility) | Real PostgreSQL in tests, WCAG 2.2 AA checks |
+| Delivery | Docker, Caddy (automatic HTTPS), GitHub Actions CI | One-command production deployment on any server |
 
 ## Getting started
 
-### With Docker (one command)
+Requirements: Node.js 22+ and PostgreSQL 16+ (or Docker for the database).
 
 ```bash
-docker compose up --build
-```
-
-Then open http://localhost:3000. The app runs database migrations on start.
-
-### Without Docker
-
-Requires Node.js 22+ and PostgreSQL 16.
-
-```bash
-cp .env.example .env        # then edit DATABASE_URL if needed
+docker compose up -d          # start PostgreSQL (skip if you have it installed)
+cp .env.example .env          # adjust DATABASE_URL if needed
 npm install
-npm run migrate
-npm run dev                 # http://localhost:3000
+npm run db:migrate            # create the tables
+npm run dev                   # http://localhost:3000
 ```
+
+In development, account emails (confirmation and password reset links) are printed in the terminal instead of being sent.
 
 ### Scripts
 
 | Command | What it does |
 | --- | --- |
-| `npm run dev` | Start the web server with auto-reload |
-| `npm run worker` | Start the background worker (captures, scheduled jobs) |
-| `npm run migrate` | Apply database migrations in `src/db/migrations` |
-| `npm test` | Run tests with coverage |
-| `npm run lint` | Lint the code |
+| `npm run dev` | Start the development server |
+| `npm run build` / `npm start` | Production build and server |
+| `npm run lint` / `npm run typecheck` | ESLint and TypeScript checks |
+| `npm test` | Unit and integration tests (needs PostgreSQL; uses the `openarchive_test` database) |
+| `npm run test:e2e` | Browser and accessibility tests against a production build |
+| `npm run db:generate` | Create a SQL migration after changing `src/db/schema.ts` |
+| `npm run db:migrate` | Apply migrations |
+
+Before running `npm test` for the first time, create the test database: `createdb openarchive_test` (or `CREATE DATABASE openarchive_test;` in psql).
 
 ## Project structure
 
 ```
 src/
-  app.js            Express app setup (middleware, routes)
-  server.js         HTTP server entry point
-  config.js         Configuration from environment variables
-  db/               Connection pool, migration runner, SQL migrations
-  middleware/       Security headers, error handling (RFC 9457)
-  routes/           Page routes and the /api/v1 REST API
-  services/         Business logic (auth, items, search, capture…)
-  views/            EJS layouts, partials and pages
-  public/           CSS, client JavaScript, images
-  worker/           Background jobs (capture worker, scheduler)
-tests/              Jest + Supertest tests
-docs/               OpenAPI spec and project documents
+  app/                 Pages and API routes (Next.js App Router)
+    (auth)/            Log in, register, confirm email, reset password + server actions
+    api/v1/            Public REST API (JSON, RFC 9457 errors)
+    healthz/           Health check for monitoring
+  components/          Shared UI components
+  db/                  Drizzle schema, client and SQL migrations
+  lib/                 Shared code; lib/server/ is server-only (auth, sessions, email, rate limits)
+  proxy.ts             Runs before each request: security headers and access rules
+tests/                 Vitest unit and integration tests
+e2e/                   Playwright browser and accessibility tests
+deploy/                Production Docker Compose, Caddy config
+docs/                  Deployment guide
 ```
+
+## Security at a glance
+
+- Passwords hashed with **Argon2id**; log-in limited to 5 failures per 15 minutes; generic error messages.
+- **Server-side sessions**: the cookie holds a random token (HttpOnly, SameSite=Lax, Secure over HTTPS), and only its SHA-256 hash is stored.
+- Email confirmation and password-reset links are **single-use and time-limited**, also stored only as hashes.
+- **Strict Content Security Policy** with per-request nonces, HSTS, and no framing.
+- **Deny by default**: any page not listed as public in `src/lib/access.ts` needs a log-in, and every protected page re-checks the user on the server.
+- Append-only **audit log** in the database.
+
+## Deployment
+
+See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) to put OpenArchive on your own domain with HTTPS.
 
 ## Team workflow
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). In short: `main` is protected, each member works on their own branch, and every feature is merged through a reviewed pull request with green CI.
+See [CONTRIBUTING.md](CONTRIBUTING.md). In short: each member works on their own branch, every feature goes to `main` through a reviewed pull request, and CI must pass.
 
 ## Requirements traceability
 
-Functional (FR-01 to FR-31) and non-functional (NFR-01 to NFR-20) requirements come from the proposal's SRS. Reference the requirement IDs in commit messages and pull requests, for example `feat(auth): email verification (FR-01)`.
+Functional (FR-01 to FR-31) and non-functional (NFR-01 to NFR-20) requirements come from the proposal's SRS. Code comments, tests, commits and pull requests reference the IDs, for example `feat(auth): email verification (FR-01)`.

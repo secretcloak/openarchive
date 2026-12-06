@@ -1,5 +1,10 @@
 node_modules
+.next
+.git
 coverage
 storage
-.git
+test-results
+playwright-report
 .env
+deploy/.env
+deploy/backups

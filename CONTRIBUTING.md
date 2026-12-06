@@ -5,10 +5,10 @@
 | Branch | Owner | Focus |
 | --- | --- | --- |
 | `main` | both | Always deployable. Changes only through pull requests. |
-| `luqman` | Luqman Shahzad | Back end: REST API, auth, uploads, search, capture worker |
-| `ahmed` | Ahmed Ali | Front end: design system, responsive and accessible pages, UI tests |
+| `luqman` | Luqman Shahzad | Back end: database, auth, uploads, search, web capture, API |
+| `ahmed` | Ahmed Ali | Front end: pages and components, design system, accessibility, UI tests |
 
-For a larger feature, branch off your own branch, for example `luqman/auth` or `ahmed/design-system`, and open the pull request into `main`.
+For a larger feature, branch off your own branch with a dash, for example `luqman-library` or `ahmed-design-system` (Git cannot have both `ahmed` and `ahmed/x`), and open the pull request into `main`.
 
 ## Day-to-day
 
@@ -29,6 +29,12 @@ Use [Conventional Commits](https://www.conventionalcommits.org/) and add the req
 feat(search): ranked keyword search with filters (FR-11, FR-12)
 fix(upload): reject files over 50 MB (NFR-13)
 test(auth): login rate limiting (NFR-11)
+```
+
+## Before you push
+
+```bash
+npm run lint && npm run typecheck && npm test
 ```
 
 ## Pull requests
