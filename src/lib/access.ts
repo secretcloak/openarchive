@@ -7,7 +7,7 @@
 export const PUBLIC_PATHS: RegExp[] = [
   /^\/$/,
   /^\/(login|register|verify-email|check-email|forgot-password|reset-password)$/,
-  /^\/(search|library|items|collections|archive|web|about|help|contact|terms|privacy|copyright)(\/.*)?$/,
+  /^\/(search|library|items|collections|archive|web|replay|about|help|contact|terms|privacy|copyright)(\/.*)?$/,
   /^\/(healthz|robots\.txt|sitemap\.xml|manifest\.webmanifest|favicon\.svg|icon.*|apple-icon.*)$/,
   /^\/api\/v1(\/.*)?$/, // API routes check access themselves and answer with 401/403
 ];

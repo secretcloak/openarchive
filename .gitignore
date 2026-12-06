@@ -17,3 +17,4 @@ deploy/.env
 deploy/backups/
 AGENTS.md
 CLAUDE.md
+dist/

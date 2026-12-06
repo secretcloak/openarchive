@@ -4,6 +4,8 @@ const nextConfig: NextConfig = {
   // Self-contained server bundle for the Docker image (see Dockerfile)
   output: 'standalone',
   poweredByHeader: false,
+  // Archived addresses keep their trailing slash: /archive/{time}/https://example.com/docs/
+  skipTrailingSlashRedirect: true,
   // Native module: load it from node_modules at runtime instead of bundling it
   serverExternalPackages: ['argon2', 'pino'],
   experimental: {
@@ -15,13 +17,21 @@ const nextConfig: NextConfig = {
     return [
       {
         // Item files are shown in a frame on the item page, so they may be framed by this site
-        source: '/((?!items/[^/]+/file$).*)',
+        source: '/((?!items/[^/]+/file$|replay/).*)',
         headers: [
           { key: 'X-Content-Type-Options', value: 'nosniff' },
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
           { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), browsing-topics=()' },
           { key: 'X-Frame-Options', value: 'DENY' },
           { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
+        ],
+      },
+      {
+        source: '/replay/:path*',
+        headers: [
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'Referrer-Policy', value: 'no-referrer' },
+          { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
         ],
       },
       {

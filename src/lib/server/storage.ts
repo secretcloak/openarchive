@@ -140,3 +140,23 @@ export function resolveStored(relPath: string) {
   if (!abs.startsWith(root + path.sep)) throw new Error('Path outside storage');
   return abs;
 }
+
+/**
+ * Stores bytes that were already vetted elsewhere (web archive resources): same content-addressed
+ * layout and atomic write, but no type sniffing or size rule here.
+ */
+export async function storeBlob(data: Buffer): Promise<{ sha256: string; size: number; path: string }> {
+  const sha256 = sha256Hex(data);
+  const dest = blobPath(sha256);
+  await mkdir(path.dirname(dest), { recursive: true });
+  const exists = await stat(dest).then(() => true, () => false);
+  if (!exists) {
+    const tmp = `${dest}.${randomBytes(6).toString('hex')}.tmp`;
+    await writeFile(tmp, data, { mode: 0o640 });
+    await rename(tmp, dest).catch(async (err) => {
+      await unlink(tmp).catch(() => {});
+      throw err;
+    });
+  }
+  return { sha256, size: data.length, path: path.relative(storageRoot(), dest) };
+}
