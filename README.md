@@ -70,6 +70,7 @@ Before running `npm test` for the first time, create the test database: `created
 | Web archive: capture | "Archive now" for any public page: queued, captured in headless Chromium with its styles, images and fonts, a screenshot and its text, with a live status page; respects robots.txt and `noarchive`; daily quota | FR-18, FR-19 |
 | Web archive: replay | Permanent `/archive/{timestamp}/{url}` links, a banner with older/newer copies and a citation, the copy shown in a locked-down frame (no scripts, no live web) | FR-20, FR-22 |
 | Web archive: timeline and compare | All copies of an address by year with thumbnails, other pages on the same site, and a word-by-word comparison of two copies | FR-21 |
+| Web archive: scheduled recapture | “Keep this page archived” every week or month (daily for admins), up to 10 pages per member; the worker queues due copies, pauses a schedule and emails its owner after 3 failed runs in a row; admins see popular unscheduled pages and the upcoming queue | FR-23 |
 | Web archive: administration | Exclude a site at its owner's request (hides existing copies and blocks new ones), hide single copies, queue overview | FR-17 |
 | API | Library items, archived copies, comparisons and capture jobs, see [docs/API.md](docs/API.md) | FR-28 |
 | Information pages | About, Help & FAQ (linkable answers), Contact (form with a spam trap and rate limit, receipt email, admin inbox), Terms, Privacy and Copyright & takedowns, with a shared side menu | FR-29 |

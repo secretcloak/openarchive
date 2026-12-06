@@ -71,6 +71,13 @@
       "when": 1796556120591,
       "tag": "0009_contact_messages",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796557402590,
+      "tag": "0010_capture_schedules",
+      "breakpoints": true
     }
   ]
 }

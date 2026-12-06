@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache';
 import type { FormState } from '@/app/(auth)/actions';
 import { getCurrentUser } from '@/lib/server/dal';
 import { addExclusion, ArchiveError, hideSnapshot, removeExclusion } from '@/lib/server/archive';
+import { createSchedule } from '@/lib/server/schedules';
 
 const str = (fd: FormData, k: string) => (typeof fd.get(k) === 'string' ? (fd.get(k) as string).trim() : '');
 
@@ -45,4 +46,16 @@ export async function hideSnapshotAction(_prev: FormState, fd: FormData): Promis
   if (reason.length < 5) return { errors: { reason: 'Note why this copy is hidden.' }, values: { id: String(id), reason } };
   if (!(await hideSnapshot(id, user, reason))) return { errors: { id: 'No copy with that number.' }, values: { id: String(id), reason } };
   return { ok: true, message: `Copy ${id} is hidden.` };
+}
+
+/** Schedule one of the most-archived pages for a monthly copy under the admin's account (FR-23). */
+export async function schedulePopularAction(url: string) {
+  const user = await admin();
+  if (!user) return;
+  try {
+    await createSchedule(user, url, 'monthly');
+  } catch (err) {
+    if (!(err instanceof ArchiveError)) throw err;
+  }
+  revalidatePath('/admin/archive');
 }

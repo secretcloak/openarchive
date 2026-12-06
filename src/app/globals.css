@@ -752,3 +752,26 @@ details.add-to-collection fieldset { border: 0; padding: 0; margin: 0; }
   .policy-table td + td { margin-top: .35rem; }
   .policy-table td::before { content: attr(data-label) ": "; font-weight: 600; color: var(--muted); }
 }
+
+/* ---------- Scheduled archiving (FR-23) ---------- */
+.schedule-box { display: flex; flex-wrap: wrap; gap: 1rem 2rem; align-items: center; justify-content: space-between; margin: 0 0 1.5rem; }
+.schedule-box > div { flex: 1 1 320px; }
+.schedule-box p { margin: 0; }
+.schedule-row { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
+.schedule-row select { min-height: 36px; width: auto; }
+.schedule-form .field { margin-bottom: .75rem; }
+.schedule-ok { color: var(--green); margin: .4rem 0 0; }
+.schedule-add { margin-bottom: 1.5rem; max-width: 640px; }
+.schedule-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .75rem; }
+.schedule-list .side-card + .side-card { margin-top: 0; }
+.schedule-card { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between; }
+.schedule-main { flex: 1 1 380px; min-width: 0; }
+.schedule-main p { margin: 0; }
+.schedule-main p + p { margin-top: .4rem; }
+.schedule-url { font-weight: 600; overflow-wrap: anywhere; margin-bottom: .35rem !important; }
+.schedule-card .report-meta { display: flex; flex-wrap: wrap; gap: .4rem .75rem; align-items: center; font-size: .88rem; color: var(--muted); }
+.schedule-actions { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; }
+.schedule-actions select { min-height: 36px; width: auto; }
+.schedule-note { margin-top: 1.5rem; }
+.admin-subhead { font-family: var(--font-sans); font-size: 1.05rem; margin: 2rem 0 .35rem; }
+.section .info-stats { margin-top: 0; }
