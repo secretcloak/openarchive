@@ -13,6 +13,8 @@ import { getCurrentUser } from '@/lib/server/dal';
 import { canManage, getItem, recordView } from '@/lib/server/items';
 import { env } from '@/lib/server/env';
 import { deleteItemAction } from '../actions';
+import { favoriteCount, isFavorite, listOwnCollections, publicCollectionsWithItem } from '@/lib/server/collections';
+import SaveControls from './SaveControls';
 
 const loadItem = cache(async (slug: string) => getItem(slug, await getCurrentUser()));
 
@@ -44,6 +46,16 @@ export default async function ItemPage({ params, searchParams }: PageProps<'/ite
   const isPrefetch = (await headers()).has('next-router-prefetch');
   // Count real views of published items, not the owner's own visits (FR-27)
   if (item.status === 'approved' && !isPrefetch && viewer?.id !== item.ownerId) after(() => recordView(item.id));
+
+  const published = item.status === 'approved';
+  const [saved, ownCollections, saves, inCollections] = published
+    ? await Promise.all([
+      viewer ? isFavorite(viewer.id, item.id) : false,
+      viewer ? listOwnCollections(viewer.id, item.id) : [],
+      favoriteCount(item.id),
+      publicCollectionsWithItem(item.id),
+    ])
+    : [false, [], 0, []];
 
   const cat = getCategory(item.type);
   const license = getLicense(item.license);
@@ -165,9 +177,14 @@ export default async function ItemPage({ params, searchParams }: PageProps<'/ite
                 <Icon name="download" /> Download {ACCEPTED_TYPES[item.mime]?.ext.toUpperCase()} · {formatBytes(item.sizeBytes)}
               </a>
             </div>
+            {published && (
+              <SaveControls itemId={item.id} slug={item.slug} saved={saved} signedIn={!!viewer}
+                collections={ownCollections.map((c) => ({ id: c.id, title: c.title, hasItem: c.hasItem }))} />
+            )}
             <div className="stats-row">
               <div><strong>{formatCount(item.viewCount)}</strong><span>views</span></div>
               <div><strong>{formatCount(item.downloadCount)}</strong><span>downloads</span></div>
+              {published && <div><strong>{formatCount(saves)}</strong><span>saves</span></div>}
             </div>
           </div>
 
@@ -194,6 +211,17 @@ export default async function ItemPage({ params, searchParams }: PageProps<'/ite
               <CopyField label="Citation" value={citation(item, url)} />
             </div>
           </div>
+
+          {inCollections.length > 0 && (
+            <div className="side-card">
+              <h2>In collections</h2>
+              <ul className="link-list">
+                {inCollections.map((c) => (
+                  <li key={c.id}><Link href={`/collections/${c.slug}`}>{c.title}</Link> <span className="muted">by {c.ownerUsername}</span></li>
+                ))}
+              </ul>
+            </div>
+          )}
 
           {item.status === 'approved' && (
             <p className="report-link">

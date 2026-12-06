@@ -23,6 +23,7 @@ export default function Footer() {
         <nav aria-labelledby="footer-tools">
           <h2 id="footer-tools">Tools</h2>
           <ul>
+            <li><Link href="/collections">Collections</Link></li>
             <li><Link href="/archive">Archive a page</Link></li>
             <li><Link href="/upload">Upload</Link></li>
             <li><Link href="/api/v1" prefetch={false}>Developer API</Link></li>

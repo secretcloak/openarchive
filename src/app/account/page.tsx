@@ -15,13 +15,15 @@ export default async function AccountPage() {
     <div className="container">
       <header className="page-head">
         <h1>Hello, {user.displayName || user.username}</h1>
-        <p>Your account, uploads and archived pages.</p>
+        <p>Your uploads, favorites, collections and archived pages.</p>
       </header>
       <div className="side-card">
         <h2>Library and archive</h2>
         <div className="account-links">
           <Link className="btn" href="/upload"><Icon name="upload" /> Upload an item</Link>
           <Link className="btn btn-secondary" href="/account/uploads">My uploads</Link>
+          <Link className="btn btn-secondary" href="/account/favorites">Favorites</Link>
+          <Link className="btn btn-secondary" href="/account/collections">My collections</Link>
           <Link className="btn btn-secondary" href="/account/captures">My archived pages</Link>
           {user.role === 'admin' && (
             <>

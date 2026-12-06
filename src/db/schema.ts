@@ -276,3 +276,54 @@ export const reports = pgTable(
 );
 
 export type Report = typeof reports.$inferSelect;
+
+/** Items a member saved for later (FR-25). */
+export const favorites = pgTable(
+  'favorites',
+  {
+    userId: bigint('user_id', { mode: 'number' }).notNull().references(() => users.id, { onDelete: 'cascade' }),
+    itemId: bigint('item_id', { mode: 'number' }).notNull().references(() => items.id, { onDelete: 'cascade' }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.itemId] }), index('favorites_item_idx').on(t.itemId)],
+);
+
+/**
+ * private: only the owner. unlisted: anyone with the link (the slug is random). public: also
+ * listed on /collections and in search engines (FR-25).
+ */
+export const COLLECTION_VISIBILITY = ['private', 'unlisted', 'public'] as const;
+
+export const collections = pgTable(
+  'collections',
+  {
+    id: bigserial('id', { mode: 'number' }).primaryKey(),
+    slug: varchar('slug', { length: 32 }).notNull(),
+    ownerId: bigint('owner_id', { mode: 'number' }).notNull().references(() => users.id, { onDelete: 'cascade' }),
+    title: varchar('title', { length: 100 }).notNull(),
+    description: varchar('description', { length: 1000 }),
+    visibility: text('visibility', { enum: COLLECTION_VISIBILITY }).notNull().default('private'),
+    // Chosen by an administrator for the home page ("Featured collection")
+    featuredAt: timestamp('featured_at', { withTimezone: true }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex('collections_slug_idx').on(t.slug),
+    index('collections_owner_idx').on(t.ownerId, t.updatedAt),
+    index('collections_public_idx').on(t.visibility, t.updatedAt),
+  ],
+);
+
+export const collectionItems = pgTable(
+  'collection_items',
+  {
+    collectionId: bigint('collection_id', { mode: 'number' }).notNull().references(() => collections.id, { onDelete: 'cascade' }),
+    itemId: bigint('item_id', { mode: 'number' }).notNull().references(() => items.id, { onDelete: 'cascade' }),
+    note: varchar('note', { length: 300 }),
+    addedAt: timestamp('added_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.collectionId, t.itemId] }), index('collection_items_item_idx').on(t.itemId)],
+);
+
+export type Collection = typeof collections.$inferSelect;
