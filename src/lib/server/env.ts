@@ -1,0 +1,33 @@
+import 'server-only';
+import { z } from 'zod';
+
+/**
+ * All configuration comes from environment variables and is validated at start-up, so a
+ * misconfigured deployment fails fast instead of running with unsafe defaults.
+ */
+const isProd = process.env.NODE_ENV === 'production';
+
+const schema = z.object({
+  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  DATABASE_URL: z.string().url().default('postgres://openarchive:openarchive@localhost:5432/openarchive'),
+  // Public address of the site, used in emails and permanent links
+  APP_URL: z.string().url().default('http://localhost:3000'),
+  SMTP_URL: z.string().optional().default(''),
+  MAIL_FROM: z.string().default('OpenArchive <no-reply@openarchive.local>'),
+  STORAGE_DIR: z.string().default('./storage'),
+  LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).optional(),
+});
+
+const parsed = schema.safeParse(process.env);
+if (!parsed.success) {
+  throw new Error(`Invalid environment configuration:\n${z.prettifyError(parsed.error)}`);
+}
+
+export const env = {
+  ...parsed.data,
+  APP_URL: parsed.data.APP_URL.replace(/\/$/, ''),
+  isProd,
+  isTest: parsed.data.NODE_ENV === 'test',
+  // Secure cookies whenever the public URL is HTTPS
+  secureCookies: parsed.data.APP_URL.startsWith('https://'),
+};

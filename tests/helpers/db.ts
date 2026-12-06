@@ -1,0 +1,7 @@
+import { sql } from 'drizzle-orm';
+import { db } from '@/db';
+
+/** Empties every table (the audit log trigger does not block TRUNCATE). */
+export async function resetDb() {
+  await db.execute(sql`TRUNCATE users, sessions, user_tokens, rate_limits, audit_log RESTART IDENTITY CASCADE`);
+}
