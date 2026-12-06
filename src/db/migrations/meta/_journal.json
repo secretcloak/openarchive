@@ -22,6 +22,20 @@
       "when": 1796549016392,
       "tag": "0002_audit_log_allow_anonymise",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796549419020,
+      "tag": "0003_extensions",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796550252017,
+      "tag": "0004_library",
+      "breakpoints": true
     }
   ]
 }

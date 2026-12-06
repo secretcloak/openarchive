@@ -8,6 +8,8 @@ import { accessFor } from '@/lib/access';
  */
 export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
+  // Item files carry their own, stricter headers (see app/items/[slug]/file)
+  if (/^\/items\/[^/]+\/(file|download)$/.test(pathname)) return NextResponse.next();
   const hasSession = request.cookies.has('oa_session') || request.cookies.has('__Host-oa_session');
 
   if (accessFor(pathname) !== 'public' && !hasSession) {
