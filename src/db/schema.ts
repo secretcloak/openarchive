@@ -341,3 +341,28 @@ export const siteDailyStats = pgTable(
   },
   (t) => [primaryKey({ columns: [t.day, t.metric] })],
 );
+
+// ── Contact form (FR-29) ──────────────────────────────────────────────────────
+
+export const CONTACT_TOPICS = ['general', 'help', 'accessibility', 'press', 'partnership'] as const;
+export const CONTACT_STATUSES = ['new', 'handled'] as const;
+
+export const contactMessages = pgTable(
+  'contact_messages',
+  {
+    id: bigserial('id', { mode: 'number' }).primaryKey(),
+    topic: text('topic', { enum: CONTACT_TOPICS }).notNull(),
+    name: varchar('name', { length: 120 }).notNull(),
+    email: varchar('email', { length: 254 }).notNull(),
+    message: text('message').notNull(),
+    userId: bigint('user_id', { mode: 'number' }).references(() => users.id, { onDelete: 'set null' }),
+    ipPrefix: varchar('ip_prefix', { length: 64 }),
+    status: text('status', { enum: CONTACT_STATUSES }).notNull().default('new'),
+    handledBy: bigint('handled_by', { mode: 'number' }).references(() => users.id, { onDelete: 'set null' }),
+    handledAt: timestamp('handled_at', { withTimezone: true }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index('contact_messages_queue_idx').on(t.status, t.createdAt)],
+);
+
+export type ContactMessage = typeof contactMessages.$inferSelect;

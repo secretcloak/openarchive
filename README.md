@@ -72,6 +72,8 @@ Before running `npm test` for the first time, create the test database: `created
 | Web archive: timeline and compare | All copies of an address by year with thumbnails, other pages on the same site, and a word-by-word comparison of two copies | FR-21 |
 | Web archive: administration | Exclude a site at its owner's request (hides existing copies and blocks new ones), hide single copies, queue overview | FR-17 |
 | API | Library items, archived copies, comparisons and capture jobs, see [docs/API.md](docs/API.md) | FR-28 |
+| Information pages | About, Help & FAQ (linkable answers), Contact (form with a spam trap and rate limit, receipt email, admin inbox), Terms, Privacy and Copyright & takedowns, with a shared side menu | FR-29 |
+| Search engines | `sitemap.xml` (published items, public collections, fixed pages), `robots.txt`, canonical links, Open Graph and a share-preview image, schema.org JSON-LD for the site, items and collections | FR-30 |
 
 ## Project structure
 
@@ -109,6 +111,7 @@ docs/                  Deployment guide and API reference
 - **Strict Content Security Policy** with per-request nonces, HSTS, and no framing.
 - **Deny by default**: any page not listed as public in `src/lib/access.ts` needs a log-in, and every protected page re-checks the user on the server.
 - Append-only **audit log** in the database.
+- **Data retention**: the worker deletes expired sessions, used tokens and finished rate-limit windows hourly, and reports and contact messages after two years; the Caddy access log masks IP addresses to /24 or /48 and drops cookies.
 - **Reports** keep only a shortened IP address (/24 or /48), and the status page shows nothing but the status to someone holding the reference.
 - **Web archive**: every request the capture browser makes (including redirects) is checked against private, loopback and cloud-metadata addresses after DNS resolution, so a capture cannot reach the server's own network. Archived pages are stored without scripts, frames or event handlers and replayed in a sandboxed frame with a `default-src 'none'` policy that only allows that copy's own files.
 - **Uploads**: type detected from the file's bytes (never its name), no HTML or SVG, stored outside the web root under their SHA-256 hash; images lose EXIF/GPS data; files are served with `nosniff` and a sandboxing CSP.

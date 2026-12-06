@@ -44,6 +44,7 @@ Fill in `.env`:
 - `POSTGRES_PASSWORD`: a long random password (`openssl rand -base64 32`)
 - `SMTP_URL`: from your email provider, for example `smtps://user:password@smtp.example.org:465`
 - `MAIL_FROM`: the sender, for example `OpenArchive <no-reply@openarchive.org>`
+- `CONTACT_EMAIL` (optional): an inbox that gets a copy of every contact-form message. Messages always appear under Admin › Messages too.
 
 ## 4. Start it
 

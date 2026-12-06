@@ -81,3 +81,8 @@ jobs:
           tags: openarchive-worker:ci
           cache-from: type=gha,scope=worker
           cache-to: type=gha,mode=max,scope=worker
+      - name: Validate production Caddyfile and compose file
+        run: |
+          docker run --rm -v "$PWD/deploy/Caddyfile:/etc/caddy/Caddyfile:ro" -e DOMAIN=example.org -e ACME_EMAIL=ci@example.org \
+            caddy:2 caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+          cd deploy && DOMAIN=example.org ACME_EMAIL=ci@example.org POSTGRES_PASSWORD=ci docker compose -f docker-compose.prod.yml config --quiet

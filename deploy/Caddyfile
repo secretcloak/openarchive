@@ -23,8 +23,17 @@ www.{$DOMAIN} {
 	@static path /_next/static/*
 	header @static Cache-Control "public, max-age=31536000, immutable"
 
+	# Access log without full IP addresses or credentials (NFR-16): keep only the network part
 	log {
 		output stdout
-		format json
+		format filter {
+			request>remote_ip ip_mask 24 48
+			request>client_ip ip_mask 24 48
+			request>headers>X-Forwarded-For ip_mask 24 48
+			request>headers>Cookie delete
+			request>headers>Authorization delete
+			resp_headers>Set-Cookie delete
+			wrap json
+		}
 	}
 }

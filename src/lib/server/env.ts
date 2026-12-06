@@ -15,6 +15,8 @@ const schema = z.object({
   SMTP_URL: z.string().optional().default(''),
   MAIL_FROM: z.string().default('OpenArchive <no-reply@openarchive.local>'),
   STORAGE_DIR: z.string().default('./storage'),
+  // Optional inbox that also receives a copy of every contact-form message
+  CONTACT_EMAIL: z.union([z.literal(''), z.string().email()]).optional().default(''),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).optional(),
 });
 
