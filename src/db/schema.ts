@@ -20,6 +20,8 @@ export const users = pgTable(
     role: text('role', { enum: ['user', 'admin'] }).notNull().default('user'),
     status: text('status', { enum: ['unverified', 'active', 'suspended'] }).notNull().default('unverified'),
     displayName: varchar('display_name', { length: 60 }),
+    suspendedAt: timestamp('suspended_at', { withTimezone: true }),
+    suspendedReason: varchar('suspended_reason', { length: 500 }),
     bio: varchar('bio', { length: 500 }),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
@@ -327,3 +329,15 @@ export const collectionItems = pgTable(
 );
 
 export type Collection = typeof collections.$inferSelect;
+
+/** Site-wide daily counters that have no table of their own, such as searches (FR-27). */
+export const SITE_METRICS = ['search', 'api'] as const;
+export const siteDailyStats = pgTable(
+  'site_daily_stats',
+  {
+    day: date('day', { mode: 'string' }).notNull().default(sql`current_date`),
+    metric: text('metric', { enum: SITE_METRICS }).notNull(),
+    count: integer('count').notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.day, t.metric] })],
+);

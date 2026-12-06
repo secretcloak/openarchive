@@ -4,7 +4,9 @@ import { ItemGrid } from './ItemCard';
 import Pagination from './Pagination';
 import { CATEGORIES } from '@/lib/categories';
 import { LANGUAGES, LICENSES, SORTS, getCategory, getLicense, searchQuery, type SearchParams } from '@/lib/library';
+import { after } from 'next/server';
 import { search } from '@/lib/server/items';
+import { recordMetric } from '@/lib/server/stats';
 
 /**
  * Search results with filters (FR-11, FR-12). Every filter is a plain GET form field, so the
@@ -15,6 +17,8 @@ export default async function SearchView({ params, basePath, lockType = false }:
   params: SearchParams; basePath: string; lockType?: boolean;
 }) {
   const result = await search(params);
+  // Count each new search, not paging through its results (FR-27)
+  if (params.q && params.page === 1) after(() => recordMetric('search'));
   const href = (overrides: Partial<SearchParams>) => {
     const qs = searchQuery(lockType ? { ...params, type: '' } : params, { page: 1, ...overrides });
     return `${basePath}${qs}`;
