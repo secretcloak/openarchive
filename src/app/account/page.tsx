@@ -25,6 +25,7 @@ export default async function AccountPage() {
           <Link className="btn btn-secondary" href="/account/favorites">Favorites</Link>
           <Link className="btn btn-secondary" href="/account/collections">My collections</Link>
           <Link className="btn btn-secondary" href="/account/captures">My archived pages</Link>
+          <Link className="btn btn-secondary" href="/account/schedules">Scheduled archiving</Link>
           {user.role === 'admin' && (
             <>
               <Link className="btn btn-secondary" href="/admin/stats">Admin dashboard</Link>

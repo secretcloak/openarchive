@@ -6,6 +6,8 @@ import { formatDate } from '@/lib/library';
 import { pagesOnHost, timeline, type SnapshotSummary } from '@/lib/server/archive';
 import { getCurrentUser } from '@/lib/server/dal';
 import CaptureForm from '../archive/CaptureForm';
+import ScheduleForm from '../account/schedules/ScheduleForm';
+import { FREQUENCY_LABELS, frequenciesFor, scheduleFor } from '@/lib/server/schedules';
 
 export async function generateMetadata({ searchParams }: PageProps<'/web'>): Promise<Metadata> {
   const url = (await searchParams).url;
@@ -28,6 +30,7 @@ export default async function WebPage({ searchParams }: PageProps<'/web'>) {
   const n = query ? normalizeUrl(query) : null;
   const [list, others, user] = n ? await Promise.all([timeline(n.key), pagesOnHost(n.host), getCurrentUser()]) : [[], [], await getCurrentUser()];
   const otherPages = others.filter((p) => p.urlKey !== n?.key);
+  const mine = n && user ? await scheduleFor(user.id, n.key) : null;
 
   return (
     <div className="container">
@@ -43,6 +46,28 @@ export default async function WebPage({ searchParams }: PageProps<'/web'>) {
           <button type="submit" className="btn"><Icon name="search" /> Find copies</button>
         </div>
       </form>
+
+      {n && (
+        <aside className="side-card schedule-box" aria-labelledby="schedule-heading">
+          <div>
+            <h2 id="schedule-heading" className="h-small"><Icon name="archive" className="inline-icon" /> Keep this page archived</h2>
+            <p className="muted small">
+              {mine
+                ? mine.pausedAt
+                  ? <>Your schedule for this page is paused. <Link href="/account/schedules">Manage it</Link>.</>
+                  : <>We archive this page for you {FREQUENCY_LABELS[mine.frequency].label.toLowerCase()}. Next copy {formatDate(mine.nextRunAt)}. <Link href="/account/schedules">Manage</Link></>
+                : user
+                  ? 'We will save a new copy automatically, so its history keeps growing.'
+                  : <><Link href={`/login?next=${encodeURIComponent(`/web?url=${n.url}`)}`}>Log in</Link> to have us save a new copy automatically every week or month.</>}
+            </p>
+          </div>
+          {user && (
+            <ScheduleForm url={n.url} current={mine?.frequency}
+              options={frequenciesFor(user).map((id) => ({ id, label: FREQUENCY_LABELS[id].label }))}
+              submitLabel={mine ? (mine.pausedAt ? 'Resume' : 'Change') : 'Keep archiving'} />
+          )}
+        </aside>
+      )}
 
       {query && !n && <p className="field-error" role="alert">That does not look like a web address. Try something like example.com/page.</p>}
 

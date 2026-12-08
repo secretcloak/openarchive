@@ -21,7 +21,10 @@ export default async function MyCapturesPage() {
           <h1>My archived pages</h1>
           <p>Pages you asked us to save. You can archive {user.role === 'admin' ? DAILY_QUOTA.admin : DAILY_QUOTA.user} pages a day.</p>
         </div>
-        <Link className="btn" href="/archive"><Icon name="archive" /> Archive a page</Link>
+        <p className="actions-row">
+          <Link className="btn btn-secondary" href="/account/schedules">Scheduled archiving</Link>
+          <Link className="btn" href="/archive"><Icon name="archive" /> Archive a page</Link>
+        </p>
       </header>
       {list.length === 0 ? (
         <div className="empty">

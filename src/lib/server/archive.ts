@@ -7,6 +7,9 @@ import { normalizeUrl } from '@/lib/archive-url';
 import { audit } from './audit';
 import type { CaptureResult } from './capture';
 import type { PublicUser } from './auth';
+import { env } from './env';
+import { logger } from './logger';
+import { sendMail } from './mailer';
 import * as limiter from './rate-limit';
 import { storeBlob } from './storage';
 
@@ -15,12 +18,14 @@ import { storeBlob } from './storage';
  * The queue lives in PostgreSQL: workers claim jobs with FOR UPDATE SKIP LOCKED, so several
  * workers can run side by side without taking the same job twice.
  */
-const { captures, snapshots, resources, archiveExclusions, users } = schema;
+const { captures, snapshots, resources, archiveExclusions, users, captureSchedules } = schema;
 
 export const DAILY_QUOTA = { user: 10, admin: 200 } as const; // captures per day (FR-18)
 export const MAX_ATTEMPTS = 3; // first try plus two retries (proposal §9.3.1)
 const DUPLICATE_WINDOW_MIN = 10;
 const STALE_JOB_MIN = 5;
+/** A recapture schedule pauses itself after this many failed runs in a row (FR-23). */
+export const MAX_SCHEDULE_FAILURES = 3;
 
 export class ArchiveError extends Error {
   constructor(message: string, public status = 422) {
@@ -130,6 +135,7 @@ export async function completeJob(job: schema.Capture, result: CaptureResult) {
       })
       .returning();
     await tx.update(captures).set({ status: 'done', finishedAt: new Date(), error: null, snapshotId: snap.id }).where(eq(captures.id, job.id));
+    if (job.scheduleId) await tx.update(captureSchedules).set({ failures: 0 }).where(eq(captureSchedules.id, job.scheduleId));
     return snap;
   });
 }
@@ -143,7 +149,27 @@ export async function failJob(job: schema.Capture, message: string, permanent: b
       ? { status: 'failed', error: message.slice(0, 500), finishedAt: new Date() }
       : { status: 'queued', error: message.slice(0, 500), runAfter: sql`now() + make_interval(secs => ${30 * job.attempts})` })
     .where(eq(captures.id, job.id));
+  if (final && job.scheduleId) await scheduleRunFailed(job.scheduleId, message);
   return final;
+}
+
+/** Counts a failed scheduled run; after several in a row the schedule pauses and its owner is told. */
+async function scheduleRunFailed(scheduleId: number, message: string) {
+  const [row] = await db.update(captureSchedules)
+    .set({ failures: sql`${captureSchedules.failures} + 1` })
+    .where(eq(captureSchedules.id, scheduleId))
+    .returning({ failures: captureSchedules.failures, url: captureSchedules.url, userId: captureSchedules.userId, pausedAt: captureSchedules.pausedAt });
+  if (!row || row.pausedAt || row.failures < MAX_SCHEDULE_FAILURES) return;
+  await db.update(captureSchedules)
+    .set({ pausedAt: new Date(), pausedReason: `Paused after ${row.failures} failed attempts in a row. Last error: ${message}`.slice(0, 300) })
+    .where(eq(captureSchedules.id, scheduleId));
+  const [owner] = await db.select({ email: users.email, username: users.username }).from(users).where(eq(users.id, row.userId));
+  if (!owner) return;
+  await sendMail({
+    to: owner.email,
+    subject: 'A scheduled archive has been paused',
+    text: `Hello ${owner.username},\n\nWe could not archive ${row.url} the last ${row.failures} times it was due, so we have paused its schedule.\n\nLast error: ${message}\n\nYou can check the page and resume the schedule here: ${env.APP_URL}/account/schedules\n\nOpenArchive`,
+  }).catch((err) => logger.error({ err, scheduleId }, 'could not send schedule-paused email'));
 }
 
 const listColumns = {

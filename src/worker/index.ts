@@ -1,6 +1,6 @@
 /**
- * Capture worker (FR-18, FR-19): takes queued capture jobs from PostgreSQL, renders each page in
- * headless Chromium and stores the snapshot. Run one or more next to the web app:
+ * Capture worker (FR-18, FR-19, FR-23): queues scheduled recaptures, takes capture jobs from
+ * PostgreSQL, renders each page in headless Chromium and stores the snapshot. Run one or more next to the web app:
  *
  *   npm run worker            (development)
  *   node dist/worker.mjs      (production image, see Dockerfile.worker)
@@ -12,6 +12,7 @@ import { claimJob, completeJob, failJob, waitForJobs } from '@/lib/server/archiv
 import { CaptureError, capturePage } from '@/lib/server/capture';
 import { logger } from '@/lib/server/logger';
 import { runRetention } from '@/lib/server/retention';
+import { enqueueDueSchedules } from '@/lib/server/schedules';
 
 const IDLE_WAIT_MS = 15_000;
 const RETENTION_EVERY_MS = 60 * 60 * 1000;
@@ -62,6 +63,8 @@ async function main() {
       lastRetention = Date.now();
       await runRetention().catch((err) => logger.error({ err }, 'retention run failed'));
     }
+    // Scheduled recaptures (FR-23) become ordinary jobs in the same queue
+    await enqueueDueSchedules().catch((err) => logger.error({ err }, 'could not queue scheduled captures'));
     await drainQueue();
     if (!stopping) await waitForJobs(IDLE_WAIT_MS);
   }

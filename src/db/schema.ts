@@ -6,6 +6,7 @@ import { sql, type SQL } from 'drizzle-orm';
 import {
   bigserial, bigint, boolean, char, customType, date, index, integer, jsonb, pgTable, primaryKey, smallint, text, timestamp,
   uniqueIndex, varchar,
+  type AnyPgColumn,
 } from 'drizzle-orm/pg-core';
 
 const tsvector = customType<{ data: string }>({ dataType: () => 'tsvector' });
@@ -217,10 +218,13 @@ export const captures = pgTable(
     startedAt: timestamp('started_at', { withTimezone: true }),
     finishedAt: timestamp('finished_at', { withTimezone: true }),
     snapshotId: bigint('snapshot_id', { mode: 'number' }).references(() => snapshots.id, { onDelete: 'set null' }),
+    // Set when the job was queued by a recapture schedule (FR-23)
+    scheduleId: bigint('schedule_id', { mode: 'number' }).references((): AnyPgColumn => captureSchedules.id, { onDelete: 'set null' }),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
     index('captures_queue_idx').on(t.status, t.runAfter),
+    index('captures_schedule_idx').on(t.scheduleId),
     index('captures_user_idx').on(t.userId, t.createdAt),
   ],
 );
@@ -366,3 +370,31 @@ export const contactMessages = pgTable(
 );
 
 export type ContactMessage = typeof contactMessages.$inferSelect;
+
+// ── Scheduled recapture (FR-23) ───────────────────────────────────────────────
+
+export const SCHEDULE_FREQUENCIES = ['daily', 'weekly', 'monthly'] as const;
+
+export const captureSchedules = pgTable(
+  'capture_schedules',
+  {
+    id: bigserial('id', { mode: 'number' }).primaryKey(),
+    userId: bigint('user_id', { mode: 'number' }).notNull().references(() => users.id, { onDelete: 'cascade' }),
+    url: text('url').notNull(),
+    urlKey: text('url_key').notNull(),
+    frequency: text('frequency', { enum: SCHEDULE_FREQUENCIES }).notNull(),
+    nextRunAt: timestamp('next_run_at', { withTimezone: true }).notNull(),
+    lastRunAt: timestamp('last_run_at', { withTimezone: true }),
+    // Counts failed runs in a row; the schedule pauses itself after a few
+    failures: smallint('failures').notNull().default(0),
+    pausedAt: timestamp('paused_at', { withTimezone: true }),
+    pausedReason: varchar('paused_reason', { length: 300 }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex('capture_schedules_user_url_idx').on(t.userId, t.urlKey),
+    index('capture_schedules_due_idx').on(t.nextRunAt).where(sql`paused_at IS NULL`),
+  ],
+);
+
+export type CaptureSchedule = typeof captureSchedules.$inferSelect;
