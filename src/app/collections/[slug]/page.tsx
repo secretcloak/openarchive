@@ -82,7 +82,7 @@ export default async function CollectionPage({ params, searchParams }: PageProps
             {collection.featuredAt && collection.visibility === 'public' && <> · Featured</>}
           </span>
           <h1>{collection.title}</h1>
-          <p className="item-meta">By {c.ownerDisplayName || c.ownerUsername} · updated {formatDate(collection.updatedAt)}</p>
+          <p className="item-meta">By <Link href={`/u/${c.ownerUsername}`}>{c.ownerDisplayName || c.ownerUsername}</Link> · updated {formatDate(collection.updatedAt)}</p>
           {collection.description && <p className="collection-desc">{collection.description}</p>}
         </div>
         {editable && (

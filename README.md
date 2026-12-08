@@ -59,6 +59,7 @@ Before running `npm test` for the first time, create the test database: `created
 | Area | What works | Requirements |
 | --- | --- | --- |
 | Accounts | Register, confirm email, log in, reset password, roles | FR-01 to FR-03 |
+| Profiles | Display name, bio and profile picture (JPEG/PNG/WebP, metadata stripped, shared file store); public profile at `/u/{username}` with published uploads, public collections and totals; one-click JSON export of all account data; self-service account deletion with password and username check, a choice to keep or delete published uploads, and a confirmation email | FR-04 |
 | Library | Home page shelves (trending, recent, most viewed), category pages, item pages with in-browser viewers for PDF, text, images, audio and video | FR-06 to FR-08 |
 | Trust layer | Licence badges, SHA-256 fingerprints, permanent links and citations | FR-09 |
 | Search | Ranked full-text search with filters (category, language, licence, year, tag) and sorting, all in the URL; small typos forgiven | FR-11 to FR-13 |

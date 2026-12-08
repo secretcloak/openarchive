@@ -1,0 +1,2 @@
+ALTER TABLE "users" ADD COLUMN "avatar_sha256" char(64);--> statement-breakpoint
+ALTER TABLE "users" ADD CONSTRAINT "users_avatar_sha256_resources_sha256_fk" FOREIGN KEY ("avatar_sha256") REFERENCES "public"."resources"("sha256") ON DELETE set null ON UPDATE no action;

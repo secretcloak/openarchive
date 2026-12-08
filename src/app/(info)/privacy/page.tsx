@@ -10,6 +10,7 @@ export const metadata: Metadata = {
 
 const DATA = [
   { what: 'Account: username, email address, password', why: 'To let you log in and to email you about your account', kept: 'Until you delete your account. Passwords are stored only as an Argon2id hash, never as text.' },
+  { what: 'Profile: display name, bio and picture, if you add them', why: 'To show who shared an item. Your profile page and published uploads are public.', kept: 'Until you change them or delete your account. Location and camera details are removed from pictures.' },
   { what: 'Session cookie', why: 'To keep you logged in', kept: 'Up to 14 days, or until you log out' },
   { what: 'Your uploads, collections, favourites and archive requests', why: 'To provide the service you asked for', kept: 'Until you delete them or your account' },
   { what: 'Reports and contact messages, with the name and email you give', why: 'To handle them and reply to you', kept: '2 years, then deleted automatically' },
@@ -87,10 +88,11 @@ export default function PrivacyPage() {
       <section aria-labelledby="p6">
         <h2 id="p6">Your rights</h2>
         <p>
-          You can ask for a copy of your data, ask us to correct it, or ask us to delete your account. Write to us through the{' '}
-          <Link href="/contact">Contact page</Link> from the email address on your account. We reply within 30 days and delete
-          accounts within 30 days of a request. If you are unhappy with how we handle your data, you can also complain to your
-          data-protection authority.
+          You can see and correct your profile under <Link href="/account/profile">Edit profile</Link>, download a copy of
+          everything we keep about your account from <Link href="/account">My account</Link>, and delete your account yourself
+          at any time, which takes effect at once. For anything else, such as data about you from before you had an account,
+          write to us through the <Link href="/contact">Contact page</Link>; we reply within 30 days. If you are unhappy with how
+          we handle your data, you can also complain to your data-protection authority.
         </p>
       </section>
 

@@ -138,7 +138,7 @@ describe('capturing pages in a real browser (FR-18, FR-19, FR-21, FR-22)', () =>
     [user] = await db.insert(schema.users).values({ username: 'arch', email: 'arch@example.org', passwordHash: 'x', status: 'active' }).returning();
   });
 
-  const publicUser = () => ({ id: user.id, username: user.username, email: user.email, role: user.role, status: user.status, displayName: null });
+  const publicUser = () => ({ id: user.id, username: user.username, email: user.email, role: user.role, status: user.status, displayName: null, avatarSha256: null });
 
   async function captureNow(path: string) {
     const { capture } = await archive.submitCapture(publicUser(), `${base}${path}`);

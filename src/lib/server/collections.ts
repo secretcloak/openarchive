@@ -232,6 +232,13 @@ export async function listPublicCollections({ page = 1, limit = 24 } = {}) {
   return { collections: rows as CollectionSummary[], total, page, pages: Math.max(1, Math.ceil(total / limit)) };
 }
 
+/** One member's public, non-empty collections, for their profile page (FR-04). */
+export async function publicCollectionsByOwner(ownerId: number, limit = 12) {
+  return (await db.select(summaryColumns).from(collections).innerJoin(users, eq(users.id, collections.ownerId))
+    .where(and(eq(collections.ownerId, ownerId), eq(collections.visibility, 'public'), sql`${itemCount} > 0`))
+    .orderBy(desc(collections.updatedAt)).limit(limit)) as CollectionSummary[];
+}
+
 /** The most recently featured public collection, with a few of its items, for the home page. */
 export async function featuredCollection() {
   const [c] = await db.select(summaryColumns).from(collections).innerJoin(users, eq(users.id, collections.ownerId))
