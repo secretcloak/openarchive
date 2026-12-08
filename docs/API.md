@@ -2,6 +2,8 @@
 
 A JSON API for published library items and the web archive (FR-28). Everything is read-only except starting a capture. No key is needed. Responses allow cross-origin requests (`Access-Control-Allow-Origin: *`), and each IP may make **120 requests per minute**; over the limit you get `429` with a `Retry-After` header.
 
+**Machine-readable spec:** [`/api/v1/openapi.json`](../src/lib/openapi.ts) (OpenAPI 3.1). Load it into Postman, Insomnia or a client generator. The site also has an interactive reference at **`/developers`**, built from the same file, where you can try the read-only endpoints in the browser. `tests/openapi.test.ts` fails if a route is added without being described, or if a response stops matching its schema.
+
 Errors use [RFC 9457 problem details](https://www.rfc-editor.org/rfc/rfc9457) with `Content-Type: application/problem+json`:
 
 ```json
