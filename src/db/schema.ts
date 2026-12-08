@@ -24,6 +24,8 @@ export const users = pgTable(
     suspendedAt: timestamp('suspended_at', { withTimezone: true }),
     suspendedReason: varchar('suspended_reason', { length: 500 }),
     bio: varchar('bio', { length: 500 }),
+    // Profile picture (FR-04): a stored image, shared through the content-addressed store
+    avatarSha256: char('avatar_sha256', { length: 64 }).references((): AnyPgColumn => resources.sha256, { onDelete: 'set null' }),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },

@@ -78,6 +78,13 @@
       "when": 1796557402590,
       "tag": "0010_capture_schedules",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796756128567,
+      "tag": "0011_user_avatar",
+      "breakpoints": true
     }
   ]
 }

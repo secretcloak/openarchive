@@ -197,7 +197,7 @@ export default async function ItemPage({ params, searchParams }: PageProps<'/ite
               <dt>Licence</dt>
               <dd>{license ? <a href={license.url} rel="license noopener noreferrer" target="_blank">{license.name}</a> : item.license}</dd>
               {item.publishedAt && <><dt>Published</dt><dd>{formatDate(item.publishedAt)}</dd></>}
-              {item.ownerUsername && <><dt>Uploaded by</dt><dd>{item.ownerUsername}</dd></>}
+              {item.ownerUsername && <><dt>Uploaded by</dt><dd><Link href={`/u/${item.ownerUsername}`}>{item.ownerUsername}</Link></dd></>}
             </dl>
             <h3 className="h-small">SHA-256 fingerprint</h3>
             <p className="fingerprint" aria-describedby="fp-hint">{item.sha256}</p>

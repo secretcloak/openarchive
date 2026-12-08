@@ -9,4 +9,4 @@ export const INFO_PAGES = [
 ] as const;
 
 /** When the policies last changed. Update this whenever Terms, Privacy or Copyright change. */
-export const POLICIES_UPDATED = '2026-12-06';
+export const POLICIES_UPDATED = '2026-12-08';

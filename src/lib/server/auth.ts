@@ -21,7 +21,7 @@ const ARGON_OPTIONS = { type: argon2.argon2id, memoryCost: 19456, timeCost: 2, p
 
 export const hashPassword = (password: string) => argon2.hash(password, ARGON_OPTIONS);
 
-export type PublicUser = Pick<User, 'id' | 'username' | 'email' | 'role' | 'status' | 'displayName'>;
+export type PublicUser = Pick<User, 'id' | 'username' | 'email' | 'role' | 'status' | 'displayName' | 'avatarSha256'>;
 
 export class FormError extends Error {
   constructor(public errors: FieldErrors) {
@@ -30,7 +30,7 @@ export class FormError extends Error {
 }
 
 export const toPublicUser = (u: User): PublicUser => ({
-  id: u.id, username: u.username, email: u.email, role: u.role, status: u.status, displayName: u.displayName,
+  id: u.id, username: u.username, email: u.email, role: u.role, status: u.status, displayName: u.displayName, avatarSha256: u.avatarSha256,
 });
 
 const str = (v: unknown) => (typeof v === 'string' ? v : '');
