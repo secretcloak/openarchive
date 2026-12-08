@@ -81,7 +81,7 @@ const GROUPS: Group[] = [
       { id: 'site-owner', q: 'I own a website and do not want it archived', a: <p>Add a <code>Disallow</code> rule for <code>OpenArchiveBot</code> to your robots.txt, and <Link href="/contact">contact us</Link> to remove copies we already hold.</p> },
       { id: 'data', q: 'What do you know about me?', a: <p>Only what the site needs to work: your username, email address and what you upload or save. We use no third-party trackers. The <Link href="/privacy">Privacy notice</Link> has the details.</p> },
       { id: 'delete-account', q: 'How do I delete my account?', a: <p><Link href="/contact">Contact us</Link> from the email address on your account and we delete it within 30 days.</p> },
-      { id: 'api', q: 'Is there an API?', a: <p>Yes. The <Link href="/api/v1" prefetch={false}>REST API</Link> lets you search the library and archive programmatically, at up to 120 requests a minute.</p> },
+      { id: 'api', q: 'Is there an API?', a: <p>Yes. The free <Link href="/developers">developer API</Link> lets you search the library, read the web archive and check links from your own code, at up to 120 requests a minute. It is described by an OpenAPI file you can load into Postman or a client generator.</p> },
     ],
   },
 ];

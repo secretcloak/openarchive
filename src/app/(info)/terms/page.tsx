@@ -76,7 +76,7 @@ export default function TermsPage() {
         <h2 id="t6">6. Things you must not do</h2>
         <ul>
           <li>Upload or archive anything illegal, hateful, harassing, sexually exploitative, or that reveals someone’s private information.</li>
-          <li>Try to break, overload or get around the security of the site, or scrape it faster than the <Link href="/api/v1" prefetch={false}>API</Link> limits allow.</li>
+          <li>Try to break, overload or get around the security of the site, or scrape it faster than the <Link href="/developers">API</Link> limits allow.</li>
           <li>Use the archive to attack, track or spam other sites.</li>
           <li>Pretend to be someone else, or make false reports.</li>
         </ul>

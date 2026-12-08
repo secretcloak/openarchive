@@ -73,7 +73,7 @@ Before running `npm test` for the first time, create the test database: `created
 | Web archive: scheduled recapture | “Keep this page archived” every week or month (daily for admins), up to 10 pages per member; the worker queues due copies, pauses a schedule and emails its owner after 3 failed runs in a row; admins see popular unscheduled pages and the upcoming queue | FR-23 |
 | Link Doctor | Paste a bibliography or any text: every link (also `www.` and `doi:`) is checked safely in parallel and marked working, moved, broken, not responding or could-not-check, with the archived copy closest to a chosen date; archive all uncovered working links in one click; CSV download; also `POST /api/v1/link-check` | FR-24 |
 | Web archive: administration | Exclude a site at its owner's request (hides existing copies and blocks new ones), hide single copies, queue overview | FR-17 |
-| API | Library items, archived copies, comparisons and capture jobs, see [docs/API.md](docs/API.md) | FR-28 |
+| API | Library items, archived copies, comparisons, capture jobs and link checks. Described by an OpenAPI 3.1 file at `/api/v1/openapi.json` (checked in tests against the real responses) and an interactive reference at `/developers` with examples and in-browser "try it"; see also [docs/API.md](docs/API.md) | FR-28 |
 | Information pages | About, Help & FAQ (linkable answers), Contact (form with a spam trap and rate limit, receipt email, admin inbox), Terms, Privacy and Copyright & takedowns, with a shared side menu | FR-29 |
 | Search engines | `sitemap.xml` (published items, public collections, fixed pages), `robots.txt`, canonical links, Open Graph and a share-preview image, schema.org JSON-LD for the site, items and collections | FR-30 |
 

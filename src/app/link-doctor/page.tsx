@@ -26,7 +26,7 @@ export default async function LinkDoctorPage() {
       <LinkDoctor signedIn={!!user} />
       <p className="muted small link-doctor-note">
         Checks come from our robot, <code>OpenArchiveBot</code>, and only ask each site for the page’s status, never its content.
-        Developers can use the same check through the <Link href="/api/v1" prefetch={false}>API</Link>.
+        Developers can use the same check through the <Link href="/developers#check-links">API</Link>.
       </p>
     </div>
   );

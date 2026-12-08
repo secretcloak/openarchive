@@ -27,7 +27,7 @@ export default function Footer() {
             <li><Link href="/archive">Archive a page</Link></li>
             <li><Link href="/link-doctor">Link Doctor</Link></li>
             <li><Link href="/upload">Upload</Link></li>
-            <li><Link href="/api/v1" prefetch={false}>Developer API</Link></li>
+            <li><Link href="/developers">Developer API</Link></li>
             <li><Link href="/help">Help &amp; FAQ</Link></li>
           </ul>
         </nav>
