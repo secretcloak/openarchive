@@ -26,6 +26,13 @@ export const users = pgTable(
     bio: varchar('bio', { length: 500 }),
     // Profile picture (FR-04): a stored image, shared through the content-addressed store
     avatarSha256: char('avatar_sha256', { length: 64 }).references((): AnyPgColumn => resources.sha256, { onDelete: 'set null' }),
+    // Two-step login (FR-05): the TOTP secret, encrypted with APP_SECRET; set but not enabled while being set up
+    totpSecret: text('totp_secret'),
+    totpEnabledAt: timestamp('totp_enabled_at', { withTimezone: true }),
+    // Last accepted 30-second step, so a code cannot be used twice
+    totpLastStep: bigint('totp_last_step', { mode: 'number' }),
+    // SHA-256 hashes of the unused single-use recovery codes
+    recoveryCodes: text('recovery_codes').array().notNull().default(sql`'{}'::text[]`),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
@@ -52,13 +59,13 @@ export const sessions = pgTable(
   (t) => [index('sessions_user_idx').on(t.userId), index('sessions_expires_idx').on(t.expiresAt)],
 );
 
-/** Single-use links: email verification (24 h) and password reset (1 h) (FR-01, FR-02). */
+/** Single-use links: email verification (24 h), password reset (1 h) and the code step of a two-step log-in (10 min) (FR-01, FR-02, FR-05). */
 export const userTokens = pgTable(
   'user_tokens',
   {
     id: bigserial('id', { mode: 'number' }).primaryKey(),
     userId: bigint('user_id', { mode: 'number' }).notNull().references(() => users.id, { onDelete: 'cascade' }),
-    purpose: text('purpose', { enum: ['verify_email', 'reset_password'] }).notNull(),
+    purpose: text('purpose', { enum: ['verify_email', 'reset_password', 'two_step_login'] }).notNull(),
     tokenHash: char('token_hash', { length: 64 }).notNull().unique(),
     expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
     usedAt: timestamp('used_at', { withTimezone: true }),

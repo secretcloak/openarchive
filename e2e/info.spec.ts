@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { Client } from 'pg';
 import argon2 from 'argon2';
+import { enableTwoStep, enterTwoStepCode } from './two-step';
 
 const dbUrl = process.env.DATABASE_URL ?? 'postgres://openarchive:openarchive@localhost:5432/openarchive';
 const WCAG = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
@@ -54,6 +55,7 @@ test.describe('contact form (FR-29)', () => {
   test.beforeAll(async () => {
     await sql(`INSERT INTO users (username, email, password_hash, role, status) VALUES ($1, $2, $3, 'admin', 'active')`,
       [adminName, `${adminName}@example.org`, await argon2.hash(password)]);
+    await enableTwoStep(sql, adminName);
   });
 
   test.afterAll(async () => {
@@ -80,6 +82,7 @@ test.describe('contact form (FR-29)', () => {
     await page.getByLabel('Username or email').fill(adminName);
     await page.getByLabel('Password', { exact: true }).fill(password);
     await page.getByRole('button', { name: 'Log in' }).click();
+    await enterTwoStepCode(page, sql, adminName);
     await expect(page.getByRole('heading', { name: 'Messages' })).toBeVisible();
     const card = page.locator('li', { hasText: `E2E ${tag}` });
     await expect(card.getByText('Accessibility problem')).toBeVisible();

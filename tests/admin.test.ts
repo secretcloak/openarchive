@@ -14,7 +14,7 @@ import { jar } from './helpers/setup';
 import { resetDb } from './helpers/db';
 
 async function makeUser(username: string, role: 'user' | 'admin' = 'user', status: 'active' | 'unverified' = 'active') {
-  const [u] = await db.insert(schema.users).values({ username, email: `${username}@example.org`, passwordHash: 'x', role, status }).returning();
+  const [u] = await db.insert(schema.users).values({ username, email: `${username}@example.org`, passwordHash: 'x', role, status, totpEnabledAt: role === 'admin' ? new Date() : null }).returning();
   return toPublicUser(u);
 }
 

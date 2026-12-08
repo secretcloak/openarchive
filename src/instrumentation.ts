@@ -6,7 +6,12 @@ import type { Instrumentation } from 'next';
  * to turn this off when migrations are run separately.
  */
 export async function register() {
-  if (process.env.NEXT_RUNTIME !== 'nodejs' || process.env.RUN_MIGRATIONS === 'false') return;
+  if (process.env.NEXT_RUNTIME !== 'nodejs') return;
+  // Two-step login secrets are encrypted with APP_SECRET: refuse to start without it in production
+  if (process.env.NODE_ENV === 'production' && (process.env.APP_SECRET ?? '').length < 32) {
+    throw new Error('APP_SECRET must be set to at least 32 random characters. Generate one with: openssl rand -base64 32');
+  }
+  if (process.env.RUN_MIGRATIONS === 'false') return;
   const { runMigrations } = await import('./db/migrate');
   await runMigrations();
 }

@@ -34,6 +34,7 @@ services:
       SMTP_URL: ${SMTP_URL:-}
       MAIL_FROM: ${MAIL_FROM:-OpenArchive <no-reply@example.org>}
       CONTACT_EMAIL: ${CONTACT_EMAIL:-}
+      APP_SECRET: ${APP_SECRET:?Set APP_SECRET in .env (openssl rand -base64 32)}
       LOG_LEVEL: ${LOG_LEVEL:-info}
     volumes:
       - storage:/data/storage

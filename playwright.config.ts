@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
+import { E2E_APP_SECRET } from './e2e/two-step';
 
 /**
  * End-to-end tests in a real browser against a production build.
@@ -25,7 +26,7 @@ export default defineConfig({
       command: `node scripts/start-standalone.mjs`,
       url: `http://127.0.0.1:${PORT}/healthz`,
       reuseExistingServer: !process.env.CI,
-      env: { PORT: String(PORT), HOSTNAME: '127.0.0.1', APP_URL: `http://127.0.0.1:${PORT}` },
+      env: { PORT: String(PORT), HOSTNAME: '127.0.0.1', APP_URL: `http://127.0.0.1:${PORT}`, APP_SECRET: E2E_APP_SECRET },
     },
     {
       // The web archive capture worker (`npm run build:worker` first). The test-only switch lets it

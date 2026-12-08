@@ -1,5 +1,6 @@
 import 'server-only';
 import { z } from 'zod';
+import { DEV_APP_SECRET } from '../totp';
 
 /**
  * All configuration comes from environment variables and is validated at start-up, so a
@@ -17,12 +18,21 @@ const schema = z.object({
   STORAGE_DIR: z.string().default('./storage'),
   // Optional inbox that also receives a copy of every contact-form message
   CONTACT_EMAIL: z.union([z.literal(''), z.string().email()]).optional().default(''),
+  // Encrypts two-step login secrets. Required in production: at least 32 random characters (openssl rand -base64 32)
+  APP_SECRET: z.string().min(32, 'APP_SECRET must be at least 32 characters.').optional(),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).optional(),
 });
 
 const parsed = schema.safeParse(process.env);
 if (!parsed.success) {
   throw new Error(`Invalid environment configuration:\n${z.prettifyError(parsed.error)}`);
+}
+
+/** The app secret, or a fixed development one. Production must set APP_SECRET (checked where it is used). */
+export function appSecret() {
+  if (parsed.data!.APP_SECRET) return parsed.data!.APP_SECRET;
+  if (isProd) throw new Error('APP_SECRET is not set. Generate one with: openssl rand -base64 32');
+  return DEV_APP_SECRET;
 }
 
 export const env = {

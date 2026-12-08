@@ -23,6 +23,8 @@ import { images, pdf } from '../scripts/sample-files';
 async function makeUser(username: string, role: 'user' | 'admin' = 'user') {
   const [u] = await db.insert(schema.users).values({
     username, email: `${username}@example.org`, passwordHash: 'x', role, status: 'active',
+    // Administrators have two-step login on, or they act as members (FR-05)
+    totpEnabledAt: role === 'admin' ? new Date() : null,
   }).returning();
   return u;
 }
