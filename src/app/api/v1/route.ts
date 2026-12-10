@@ -11,8 +11,10 @@ export function GET() {
       endpoints: {
         items: '/api/v1/items{?q,type,language,license,tag,year_from,year_to,sort,page,limit}',
         item: '/api/v1/items/{id}',
+        item_citation: '/api/v1/items/{id}/citation{?format}',
         snapshots: '/api/v1/snapshots?url={url}',
         snapshot: '/api/v1/snapshots/{id}',
+        snapshot_citation: '/api/v1/snapshots/{id}/citation{?format}',
         snapshot_diff: '/api/v1/snapshots/{id}/diff?to={id}',
         captures: 'POST /api/v1/captures (signed in)',
         capture: '/api/v1/captures/{id}',

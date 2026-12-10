@@ -9,6 +9,7 @@
 import { CAPTURE_STATUSES, ITEM_TYPES } from '@/db/schema';
 import { LICENSES, SORTS } from './library';
 import { LINK_CHECK_MAX } from './link-extract';
+import { CITATION_STYLES } from './citation';
 
 export const API_RATE_LIMIT = 120; // requests per minute per IP, enforced in src/lib/server/api.ts
 
@@ -55,6 +56,28 @@ const EXAMPLE_CAPTURE = {
   finished_at: null,
   snapshot: null,
 };
+
+const formatParam = {
+  name: 'format', in: 'query',
+  description: 'Return one style on its own instead of JSON: `apa`, `mla`, `chicago` and `ieee` as plain text, `bibtex` and `ris` as a file to import into a reference manager (Zotero, EndNote, Mendeley, LaTeX).',
+  schema: { type: 'string', enum: [...CITATION_STYLES] },
+};
+
+const citationResponses = (example: unknown) => ({
+  '200': {
+    description: 'Every style as JSON, or the one asked for with `format`. APA, MLA, Chicago and IEEE come as plain `text` and as `html` with the title in italics.',
+    headers: { 'Cache-Control': { schema: { type: 'string' }, description: '`public, max-age=60`' } },
+    content: {
+      ...json(ref('Citations'), example),
+      'text/plain': { schema: { type: 'string' } },
+      'application/x-bibtex': { schema: { type: 'string' } },
+      'application/x-research-info-systems': { schema: { type: 'string' } },
+    },
+  },
+  '400': problemRef('BadRequest'),
+  '404': problemRef('NotFound'),
+  '429': problemRef('TooManyRequests'),
+});
 
 const idParam = (name: string, description: string, schema: Json) => ({ name, in: 'path', required: true, description, schema });
 
@@ -157,6 +180,29 @@ export function openApiDocument(baseUrl: string, version: string) {
           },
         },
       },
+      '/items/{id}/citation': {
+        get: {
+          operationId: 'citeItem',
+          tags: ['Library'],
+          summary: 'Cite an item',
+          description: 'Ready-made citations of a published item in APA 7, MLA 9, Chicago, IEEE, BibTeX and RIS, with its permanent address and today’s date as the access date.',
+          parameters: [idParam('id', 'The item id (its address on the site).', { type: 'string' }), formatParam],
+          responses: citationResponses({
+            data: {
+              url: EXAMPLE_ITEM.url,
+              accessed: '2026-12-10',
+              citations: {
+                apa: { text: `Shakespeare, W. (1609). Sonnet 18: Shall I compare thee to a summer’s day? [Text]. OpenArchive. ${EXAMPLE_ITEM.url}`, html: `Shakespeare, W. (1609). <i>Sonnet 18: Shall I compare thee to a summer’s day?</i> [Text]. OpenArchive. ${EXAMPLE_ITEM.url}` },
+                mla: { text: '…', html: '…' },
+                chicago: { text: '…', html: '…' },
+                ieee: { text: '…', html: '…' },
+                bibtex: { text: '@misc{shakespeare1609sonnet, …}' },
+                ris: { text: 'TY  - BOOK\r\n…' },
+              },
+            },
+          }),
+        },
+      },
       '/snapshots': {
         get: {
           operationId: 'listSnapshots',
@@ -196,6 +242,31 @@ export function openApiDocument(baseUrl: string, version: string) {
             '404': problemRef('NotFound'),
             '429': problemRef('TooManyRequests'),
           },
+        },
+      },
+      '/snapshots/{id}/citation': {
+        get: {
+          operationId: 'citeSnapshot',
+          tags: ['Web archive'],
+          summary: 'Cite a copy',
+          description: 'Ready-made citations of an archived copy in APA 7, MLA 9, Chicago, IEEE, BibTeX and RIS. They point at the copy’s permanent address and give the date it was captured, so readers see the page as you did.',
+          parameters: [idParam('id', 'The copy id.', { type: 'integer' }), formatParam],
+          responses: citationResponses({
+            data: {
+              url: EXAMPLE_SNAPSHOT.replay_url,
+              accessed: '2026-12-10',
+              captured_at: EXAMPLE_SNAPSHOT.captured_at,
+              original_url: EXAMPLE_SNAPSHOT.url,
+              citations: {
+                apa: { text: `example.org. (n.d.). Example Domain. Retrieved December 6, 2026, from ${EXAMPLE_SNAPSHOT.replay_url}`, html: `example.org. (n.d.). <i>Example Domain.</i> Retrieved December 6, 2026, from ${EXAMPLE_SNAPSHOT.replay_url}` },
+                mla: { text: '…', html: '…' },
+                chicago: { text: '…', html: '…' },
+                ieee: { text: '…', html: '…' },
+                bibtex: { text: '@misc{example2026example, …}' },
+                ris: { text: 'TY  - ELEC\r\n…' },
+              },
+            },
+          }),
         },
       },
       '/snapshots/{id}/diff': {
@@ -391,6 +462,29 @@ export function openApiDocument(baseUrl: string, version: string) {
             published_at: nullable('string', { format: 'date-time' }),
             url: { type: 'string', format: 'uri' },
             download_url: { type: 'string', format: 'uri' },
+          },
+        },
+        Citations: {
+          type: 'object',
+          required: ['data'],
+          properties: {
+            data: {
+              type: 'object',
+              required: ['url', 'accessed', 'citations'],
+              properties: {
+                url: { type: 'string', format: 'uri', description: 'The permanent address the citations point to.' },
+                accessed: { type: 'string', format: 'date', description: 'Access date used in the citations (today, UTC).' },
+                captured_at: { type: 'string', format: 'date-time', description: 'Archived copies only: when the copy was made.' },
+                original_url: { type: 'string', description: 'Archived copies only: the address that was archived.' },
+                citations: {
+                  type: 'object',
+                  required: [...CITATION_STYLES],
+                  properties: Object.fromEntries(CITATION_STYLES.map((s) => [s, s === 'bibtex' || s === 'ris'
+                    ? { type: 'object', required: ['text'], properties: { text: { type: 'string' } } }
+                    : { type: 'object', required: ['text', 'html'], properties: { text: { type: 'string' }, html: { type: 'string' } } }])),
+                },
+              },
+            },
           },
         },
         ItemDetail: {

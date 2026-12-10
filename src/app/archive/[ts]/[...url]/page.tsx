@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { cache } from 'react';
+import CitePanel from '@/components/CitePanel';
 import CopyField from '@/components/CopyField';
 import Icon from '@/components/Icon';
 import { archiveHref, formatCaptureTime, fromTimestamp, normalizeUrl, toTimestamp } from '@/lib/archive-url';
@@ -9,6 +10,8 @@ import { formatBytes } from '@/lib/library';
 import { closestSnapshot, neighbours } from '@/lib/server/archive';
 import { getCurrentUser } from '@/lib/server/dal';
 import { env } from '@/lib/server/env';
+import { citeAll } from '@/lib/citation';
+import { snapshotSource } from '@/lib/server/citations';
 import CaptureForm from '../../CaptureForm';
 
 type Props = PageProps<'/archive/[ts]/[...url]'>;
@@ -64,7 +67,6 @@ export default async function ReplayPage(props: Props) {
 
   const { prev, next, count } = await neighbours(snap);
   const permalink = `${env.APP_URL}${archiveHref(snap.capturedAt, snap.url)}`;
-  const citation = `${snap.title || snap.url}. (${formatCaptureTime(snap.capturedAt)}). Archived by OpenArchive from ${snap.url}. ${permalink}`;
 
   return (
     <div className="replay">
@@ -92,9 +94,9 @@ export default async function ReplayPage(props: Props) {
               <div className="side-card">
                 <div className="stack">
                   <CopyField label="Permanent link" value={permalink} />
-                  <CopyField label="Citation" value={citation} />
+                  <CitePanel citations={citeAll(snapshotSource(snap))} downloadBase={`/api/v1/snapshots/${snap.id}/citation`} />
                   <p className="field-hint">
-                    {snap.manifest.length + 1} files · {formatBytes(snap.totalBytes)} · page fingerprint (SHA-256):
+                    {snap.manifest.length + 1} {snap.manifest.length ? 'files' : 'file'} · {formatBytes(snap.totalBytes)} · page fingerprint (SHA-256):
                     <span className="fingerprint">{snap.htmlSha256}</span>
                   </p>
                 </div>

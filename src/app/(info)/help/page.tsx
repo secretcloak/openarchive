@@ -41,7 +41,7 @@ const GROUPS: Group[] = [
         </>
       ) },
       { id: 'reuse', q: 'Can I reuse what I find?', a: <p>Yes, as long as you follow the item’s licence, shown on its page. Most licences only ask you to credit the creator. Some do not allow commercial use or changes. Follow the licence link on the item for the exact terms.</p> },
-      { id: 'cite', q: 'How do I cite an item or an archived page?', a: <p>Every item page has a ready-made citation and a permanent link you can copy. Archived pages have a <strong>Cite</strong> button in the bar above the page, with a permanent address that includes the exact date and time it was saved.</p> },
+      { id: 'cite', q: 'How do I cite an item or an archived page?', a: <><p>Every item page has a <strong>Cite and share</strong> box, and archived pages have a <strong>Cite</strong> button in the bar above the page. Pick APA, MLA, Chicago or IEEE and press <strong>Copy</strong>: the title keeps its italics when you paste into Word or Google Docs. OpenArchive remembers the style you chose.</p><p>For a reference manager, choose <strong>BibTeX</strong> (LaTeX) or <strong>RIS</strong> (Zotero, EndNote, Mendeley) and download the file. The Zotero browser connector also picks up items directly from the page. Archived pages are cited by their permanent address, which includes the exact date and time they were saved. Always check a generated citation against your course’s style guide.</p></> },
     ],
   },
   {
