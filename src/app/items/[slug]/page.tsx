@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { headers } from 'next/headers';
 import { after } from 'next/server';
 import { cache } from 'react';
+import CitePanel from '@/components/CitePanel';
 import CopyField from '@/components/CopyField';
 import Icon from '@/components/Icon';
 import Notice from '@/components/Notice';
@@ -12,6 +13,8 @@ import { ACCEPTED_TYPES, LANGUAGES, formatBytes, formatCount, formatDate, getCat
 import { getCurrentUser } from '@/lib/server/dal';
 import { canManage, getItem, recordView } from '@/lib/server/items';
 import { env } from '@/lib/server/env';
+import { citeAll, familyGiven, parseNames } from '@/lib/citation';
+import { itemSource } from '@/lib/server/citations';
 import { deleteItemAction } from '../actions';
 import { favoriteCount, isFavorite, listOwnCollections, publicCollectionsWithItem } from '@/lib/server/collections';
 import SaveControls from './SaveControls';
@@ -27,13 +30,23 @@ export async function generateMetadata({ params }: PageProps<'/items/[slug]'>): 
     alternates: { canonical: `/items/${item.slug}` },
     robots: item.status === 'approved' ? undefined : { index: false },
     openGraph: { title: item.title, type: 'article', url: `${env.APP_URL}/items/${item.slug}` },
+    // Highwire Press tags: Zotero, Mendeley and Google Scholar read these to save a reference (FR-10)
+    other: item.status === 'approved' ? highwire(item) : undefined,
   };
 }
 
-function citation(item: NonNullable<Awaited<ReturnType<typeof loadItem>>>, url: string) {
-  const who = item.creator ?? item.ownerUsername ?? 'Unknown';
-  const year = item.year ?? (item.publishedAt ? new Date(item.publishedAt).getUTCFullYear() : 'n.d.');
-  return `${who}. (${year}). ${item.title} [${getCategory(item.type)?.singular ?? item.type}]. OpenArchive. ${url}`;
+function highwire(item: NonNullable<Awaited<ReturnType<typeof loadItem>>>): Record<string, string | string[]> {
+  const src = itemSource(item);
+  const authors = parseNames(item.creator).map(familyGiven);
+  return {
+    citation_title: item.title,
+    ...(authors.length ? { citation_author: authors } : {}),
+    ...(src.year ? { citation_publication_date: String(src.year) } : {}),
+    citation_publisher: 'OpenArchive',
+    citation_language: item.language,
+    citation_public_url: src.url,
+    ...(item.mime === 'application/pdf' ? { citation_pdf_url: `${src.url}/file` } : {}),
+  };
 }
 
 export default async function ItemPage({ params, searchParams }: PageProps<'/items/[slug]'>) {
@@ -208,7 +221,7 @@ export default async function ItemPage({ params, searchParams }: PageProps<'/ite
             <h2>Cite and share</h2>
             <div className="stack">
               <CopyField label="Permanent link" value={url} />
-              <CopyField label="Citation" value={citation(item, url)} />
+              <CitePanel citations={citeAll(itemSource(item))} downloadBase={published ? `/api/v1/items/${item.slug}/citation` : undefined} />
             </div>
           </div>
 
