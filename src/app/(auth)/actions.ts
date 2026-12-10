@@ -7,7 +7,8 @@
  */
 import { redirect } from 'next/navigation';
 import * as auth from '@/lib/server/auth';
-import { createSession, destroySession } from '@/lib/server/session';
+import { clearChallengeCookie, createSession, destroySession, readChallengeCookie, setChallengeCookie } from '@/lib/server/session';
+import { challengeUser, checkCode, consumeChallenge, createLoginChallenge } from '@/lib/server/two-step';
 import * as limiter from '@/lib/server/rate-limit';
 import { clientIp, userAgent } from '@/lib/server/request';
 import { audit } from '@/lib/server/audit';
@@ -64,7 +65,39 @@ export async function loginAction(_prev: FormState, fd: FormData): Promise<FormS
     return { error: result.error, code: result.code, values: { login } };
   }
   await limiter.reset(key);
+  if (result.user.totpEnabledAt) {
+    // Two-step login (FR-05): no session yet, only a ticket for the code step
+    const { token, expiresAt } = await createLoginChallenge(result.user.id);
+    await setChallengeCookie(token, expiresAt);
+    redirect(`/login/two-step?next=${encodeURIComponent(next)}`);
+  }
   await createSession(result.user.id, await userAgent()); // fresh session ID at log-in (NFR-11)
+  redirect(next);
+}
+
+const CODE_LIMIT = 5; // wrong codes per 15 minutes per account
+const CODE_WINDOW = 15 * 60 * 1000;
+
+/** The code step of a two-step log-in (FR-05): an app code or a recovery code. */
+export async function twoStepAction(_prev: FormState, fd: FormData): Promise<FormState> {
+  const next = safeNext(get(fd, 'next'));
+  const ticket = await challengeUser(await readChallengeCookie());
+  if (!ticket) return { error: 'Your log-in has expired. Please enter your password again.', code: 'expired' };
+  const key = `two-step:${ticket.userId}`;
+  if (await limiter.isLimited(key, CODE_LIMIT)) {
+    return { error: 'Too many wrong codes. Please wait 15 minutes and try again.' };
+  }
+  const result = await checkCode(ticket.userId, get(fd, 'code'));
+  if (!result.ok) {
+    await limiter.hit(key, CODE_LIMIT, CODE_WINDOW);
+    return { errors: { code: 'That code is not right. Use the newest code from your app, or one of your recovery codes.' } };
+  }
+  if (!(await consumeChallenge(ticket.id))) return { error: 'Your log-in has expired. Please enter your password again.', code: 'expired' };
+  await limiter.reset(key);
+  await clearChallengeCookie();
+  await createSession(ticket.userId, await userAgent());
+  await audit('user.login_two_step', { actorId: ticket.userId, details: { method: result.method } });
+  if (result.method === 'recovery') redirect(`/account/security?recovery=${result.recoveryCodesLeft}`);
   redirect(next);
 }
 

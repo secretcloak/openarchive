@@ -869,6 +869,7 @@ details.add-to-collection fieldset { border: 0; padding: 0; margin: 0; }
 /* ---------- Profiles (FR-04) ---------- */
 .avatar { display: inline-block; flex: none; border-radius: 50%; object-fit: cover; background: var(--paper-2); box-shadow: 0 0 0 1px var(--line); vertical-align: middle; }
 .avatar-initials { display: inline-grid; place-items: center; color: #fff; font-weight: 700; letter-spacing: .02em; line-height: 1; user-select: none; }
+.avatar-initials::before { content: attr(data-initials); }
 .nav-user { display: inline-flex; align-items: center; gap: .5rem; }
 .nav-user .avatar { box-shadow: none; width: 24px; height: 24px; margin-block: -4px; }
 .nav-user .avatar-initials { font-size: .7rem !important; }

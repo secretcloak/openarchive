@@ -85,4 +85,4 @@ jobs:
         run: |
           docker run --rm -v "$PWD/deploy/Caddyfile:/etc/caddy/Caddyfile:ro" -e DOMAIN=example.org -e ACME_EMAIL=ci@example.org \
             caddy:2 caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
-          cd deploy && DOMAIN=example.org ACME_EMAIL=ci@example.org POSTGRES_PASSWORD=ci docker compose -f docker-compose.prod.yml config --quiet
+          cd deploy && DOMAIN=example.org ACME_EMAIL=ci@example.org POSTGRES_PASSWORD=ci APP_SECRET=ci-secret-ci-secret-ci-secret-1234 docker compose -f docker-compose.prod.yml config --quiet

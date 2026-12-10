@@ -19,7 +19,7 @@ import { resetDb } from './helpers/db';
 const SHA = 'a'.repeat(64);
 
 async function makeUser(username: string, role: 'user' | 'admin' = 'user') {
-  const [u] = await db.insert(schema.users).values({ username, email: `${username}@example.org`, passwordHash: 'x', role, status: 'active' }).returning();
+  const [u] = await db.insert(schema.users).values({ username, email: `${username}@example.org`, passwordHash: 'x', role, status: 'active', totpEnabledAt: role === 'admin' ? new Date() : null }).returning();
   return u;
 }
 

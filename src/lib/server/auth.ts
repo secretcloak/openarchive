@@ -21,7 +21,10 @@ const ARGON_OPTIONS = { type: argon2.argon2id, memoryCost: 19456, timeCost: 2, p
 
 export const hashPassword = (password: string) => argon2.hash(password, ARGON_OPTIONS);
 
-export type PublicUser = Pick<User, 'id' | 'username' | 'email' | 'role' | 'status' | 'displayName' | 'avatarSha256'>;
+export type PublicUser = Pick<User, 'id' | 'username' | 'email' | 'role' | 'status' | 'displayName' | 'avatarSha256'> & {
+  /** An administrator who has not set up two-step login yet: treated as a member until they do (FR-05). */
+  needsTwoStep?: boolean;
+};
 
 export class FormError extends Error {
   constructor(public errors: FieldErrors) {

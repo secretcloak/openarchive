@@ -26,8 +26,8 @@ export default function Avatar({ user, size = 40, label }: {
   }
   const hue = HUES[[...user.username].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % HUES.length];
   return (
-    <span className="avatar avatar-initials" style={{ width: size, height: size, fontSize: Math.round(size * 0.4), background: hue }} {...a11y}>
-      {initials(user.displayName || user.username)}
-    </span>
+    // The letters are drawn by CSS from data-initials: they are decoration, the name is always written beside them
+    <span className="avatar avatar-initials" data-initials={initials(user.displayName || user.username)}
+      style={{ width: size, height: size, fontSize: Math.round(size * 0.4), background: hue }} {...a11y} />
   );
 }

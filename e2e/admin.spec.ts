@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { Client } from 'pg';
 import argon2 from 'argon2';
+import { enableTwoStep, enterTwoStepCode } from './two-step';
 
 const dbUrl = process.env.DATABASE_URL ?? 'postgres://openarchive:openarchive@localhost:5432/openarchive';
 
@@ -27,6 +28,7 @@ test.describe('admin dashboard', () => {
     for (const [name, role] of [[adminName, 'admin'], [memberName, 'user']]) {
       await sql(`INSERT INTO users (username, email, password_hash, role, status) VALUES ($1, $2, $3, $4, 'active')`, [name, `${name}@example.org`, hash, role]);
     }
+    await enableTwoStep(sql, adminName);
   });
 
   test.afterAll(async () => {
@@ -39,6 +41,7 @@ test.describe('admin dashboard', () => {
     await page.getByLabel('Username or email').fill(adminName);
     await page.getByLabel('Password', { exact: true }).fill(password);
     await page.getByRole('button', { name: 'Log in' }).click();
+    await enterTwoStepCode(page, sql, adminName);
 
     await expect(page.getByRole('heading', { name: 'Statistics' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Activity, last 30 days' })).toBeVisible();

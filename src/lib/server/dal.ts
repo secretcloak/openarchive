@@ -15,6 +15,8 @@ export const getCurrentUser = cache(async (): Promise<PublicUser | null> => {
   if (!session) return null;
   const user = await findUserById(session.userId);
   if (!user || user.status !== 'active') return null;
+  // Administrator powers need two-step login (FR-05). Until it is on, every role check sees a member.
+  if (user.role === 'admin' && !user.totpEnabledAt) return { ...toPublicUser(user), role: 'user', needsTwoStep: true };
   return toPublicUser(user);
 });
 
@@ -30,9 +32,13 @@ export async function requireUser(): Promise<PublicUser> {
   return user;
 }
 
-/** For admin pages: guests log in, other users get a 404 so admin URLs are not revealed. */
+/**
+ * For admin pages: guests log in, administrators without two-step login are sent to set it up,
+ * other users get a 404 so admin URLs are not revealed.
+ */
 export async function requireAdmin(): Promise<PublicUser> {
   const user = await requireUser();
+  if (user.needsTwoStep) redirect('/account/security?required=1');
   if (user.role !== 'admin') notFound();
   return user;
 }

@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import { Client } from 'pg';
 import AxeBuilder from '@axe-core/playwright';
 import { images } from '../scripts/sample-files';
+import { enableTwoStep, enterTwoStepCode } from './two-step';
 
 const dbUrl = process.env.DATABASE_URL ?? 'postgres://openarchive:openarchive@localhost:5432/openarchive';
 
@@ -36,11 +37,13 @@ test.describe('library', () => {
     await expect(page.getByRole('heading', { name: 'Check your email' })).toBeVisible();
     // Activate directly and make this user an admin so it can also review
     await sql(`UPDATE users SET status = 'active', role = 'admin' WHERE username = $1`, [username]);
+    await enableTwoStep(sql, username);
 
     await page.goto('/upload');
     await page.getByLabel('Username or email').fill(username);
     await page.getByLabel('Password', { exact: true }).fill(password);
     await page.getByRole('button', { name: 'Log in' }).click();
+    await enterTwoStepCode(page, sql, username);
     await expect(page.getByRole('heading', { name: 'Upload to the library' })).toBeVisible();
 
     // Step 1: the wizard will not move on without a file

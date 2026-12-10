@@ -3,6 +3,7 @@ import { and, desc, eq, ilike, or, sql, type SQL } from 'drizzle-orm';
 import { db, schema } from '@/db';
 import { audit } from './audit';
 import type { PublicUser } from './auth';
+import { env } from './env';
 import { sendMail } from './mailer';
 
 const { users, sessions } = schema;
@@ -32,6 +33,7 @@ export async function listUsers({ q = '', filter = 'all' as UserFilter, page = 1
     db.select({
       id: users.id, username: users.username, email: users.email, displayName: users.displayName, role: users.role,
       status: users.status, createdAt: users.createdAt, suspendedAt: users.suspendedAt, suspendedReason: users.suspendedReason,
+      twoStep: sql<boolean>`${users.totpEnabledAt} IS NOT NULL`,
       uploads: sql<number>`(SELECT count(*)::int FROM items i WHERE i.owner_id = users.id)`,
       lastSeen: sql<Date | null>`(SELECT max(s.created_at) FROM sessions s WHERE s.user_id = users.id)`,
     }).from(users).where(where).orderBy(desc(users.createdAt), desc(users.id)).limit(PAGE_SIZE).offset((page - 1) * PAGE_SIZE),
@@ -99,6 +101,13 @@ export async function setRole(id: number, admin: PublicUser, role: 'user' | 'adm
     await tx.delete(sessions).where(eq(sessions.userId, u.id));
   });
   await audit('user.role', { actorId: admin.id, target: `user:${u.id}`, details: { from: u.role, to: role } });
+  if (role === 'admin') {
+    await sendMail({
+      to: u.email,
+      subject: 'You are now an OpenArchive administrator',
+      text: `Hello ${u.username},\n\n${admin.username} made you an administrator.${u.totpEnabledAt ? '' : ' Before you can use the administrator tools, set up two-step login under My account › Security.'}\n\n${env.APP_URL}/account/security\n\nOpenArchive`,
+    });
+  }
 }
 
 /** Counts for the user list's filter tabs. */

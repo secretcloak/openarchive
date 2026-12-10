@@ -44,6 +44,7 @@ Fill in `.env`:
 - `POSTGRES_PASSWORD`: a long random password (`openssl rand -base64 32`)
 - `SMTP_URL`: from your email provider, for example `smtps://user:password@smtp.example.org:465`
 - `MAIL_FROM`: the sender, for example `OpenArchive <no-reply@openarchive.org>`
+- `APP_SECRET`: at least 32 random characters (`openssl rand -base64 32`). It encrypts two-step login secrets, so keep it safe and never change it, or everyone with two-step login has to set it up again. The site refuses to start without it.
 - `CONTACT_EMAIL` (optional): an inbox that gets a copy of every contact-form message. Messages always appear under Admin › Messages too.
 
 ## 4. Start it
@@ -70,7 +71,17 @@ docker compose -f docker-compose.prod.yml exec db \
   psql -U openarchive -c "UPDATE users SET role = 'admin' WHERE username = 'your-username';"
 ```
 
-Log out and back in. Uploads wait in the review queue at `/admin/review` until an administrator approves them.
+Log out and back in. Administrators must use **two-step login**: the first time you open an admin page you are sent to **My account › Security** to scan a QR code with an authenticator app (Google Authenticator, Microsoft Authenticator, 1Password, Bitwarden, Aegis…) and save ten recovery codes. Until then your account works like a member's. Uploads wait in the review queue at `/admin/review` until an administrator approves them.
+
+### If an administrator loses their phone and recovery codes
+
+Another administrator can use **Reset two-step…** on the Accounts page. If you are the only administrator, reset it in the database (replace `your-username`), then log in and set it up again:
+
+```bash
+docker compose -f docker-compose.prod.yml exec db psql -U openarchive -c \
+  "DELETE FROM sessions WHERE user_id = (SELECT id FROM users WHERE username = 'your-username');
+   UPDATE users SET totp_secret = NULL, totp_enabled_at = NULL, totp_last_step = NULL, recovery_codes = '{}' WHERE username = 'your-username';"
+```
 
 ## Everyday operations
 
@@ -115,7 +126,8 @@ Add `https://your-domain/healthz` to a free monitor such as UptimeRobot or Bette
 
 ## Security checklist
 
-- [ ] `.env` is filled in and never committed (it is in `.gitignore`).
+- [ ] `.env` is filled in and never committed (it is in `.gitignore`), with a random `APP_SECRET`.
+- [ ] Every administrator has two-step login on and their recovery codes stored safely.
 - [ ] Only ports 22, 80 and 443 are open.
 - [ ] SSH uses keys, not passwords.
 - [ ] Backups are copied off the server.

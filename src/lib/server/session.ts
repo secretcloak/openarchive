@@ -59,6 +59,19 @@ export async function destroySession() {
   store.delete(SESSION_COOKIE);
 }
 
+/** Cookie that carries the code-step ticket between the password and the code (FR-05). */
+const CHALLENGE_COOKIE = env.secureCookies ? '__Host-oa_two_step' : 'oa_two_step';
+
+export async function setChallengeCookie(token: string, expires: Date) {
+  (await cookies()).set(CHALLENGE_COOKIE, token, { httpOnly: true, secure: env.secureCookies, sameSite: 'lax', path: '/', expires });
+}
+export async function readChallengeCookie() {
+  return (await cookies()).get(CHALLENGE_COOKIE)?.value;
+}
+export async function clearChallengeCookie() {
+  (await cookies()).delete(CHALLENGE_COOKIE);
+}
+
 export async function destroyAllSessions(userId: number) {
   await db.delete(schema.sessions).where(eq(schema.sessions.userId, userId));
 }

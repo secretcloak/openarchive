@@ -62,6 +62,7 @@ export default async function UsersPage({ searchParams }: PageProps<'/admin/user
                 <tr key={u.id}>
                   <td>
                     <strong>{u.username}</strong>{u.role === 'admin' && <> <span className="badge badge-neutral">Admin</span></>}
+                    {u.twoStep ? <> <span className="badge badge-approved">Two-step on</span></> : u.role === 'admin' && <> <span className="badge badge-pending">Two-step not set up</span></>}
                     <br /><span className="muted">{u.email}</span>
                   </td>
                   <td>
@@ -71,7 +72,7 @@ export default async function UsersPage({ searchParams }: PageProps<'/admin/user
                   <td>{formatDate(u.createdAt)}</td>
                   <td>{u.uploads}</td>
                   <td>{u.lastSeen ? formatDate(u.lastSeen) : '–'}</td>
-                  <td><UserActions userId={u.id} username={u.username} status={u.status} role={u.role} self={u.id === admin.id} /></td>
+                  <td><UserActions userId={u.id} username={u.username} status={u.status} role={u.role} twoStep={u.twoStep} self={u.id === admin.id} /></td>
                 </tr>
               ))}
             </tbody>
