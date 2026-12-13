@@ -44,6 +44,12 @@ test.describe('admin dashboard', () => {
     await enterTwoStepCode(page, sql, adminName);
 
     await expect(page.getByRole('heading', { name: 'Statistics' })).toBeVisible();
+    // Administrators reach their pages from the header on every page
+    const adminLink = page.getByRole('banner').getByRole('link', { name: /^Admin/ });
+    await expect(adminLink).toHaveAttribute('aria-current', 'page');
+    await page.goto('/about');
+    await adminLink.click();
+    await expect(page).toHaveURL(/\/admin\/stats$/);
     await expect(page.getByRole('heading', { name: 'Activity, last 30 days' })).toBeVisible();
     await expect(page.getByRole('img', { name: /Daily uploads for the last 30 days/ })).toBeVisible();
     let results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
