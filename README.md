@@ -50,6 +50,8 @@ In development, account emails (confirmation and password reset links) are print
 | `npm run worker` | Start the web archive capture worker (development) |
 | `npm run build:worker` | Bundle the worker into `dist/worker.mjs` (used by `Dockerfile.worker` and the browser tests) |
 | `npm run test:e2e` | Browser and accessibility tests against a production build (run `npm run build` and `npm run build:worker` first) |
+| `npm run test:browsers` | The same tests in Firefox and WebKit (Safari's engine); see [Browser support](docs/BROWSERS.md) |
+| `npm run test:visual` | Screenshot comparison of key pages in light and dark mode; see [Visual tests](docs/VISUAL-TESTS.md) |
 | `npm run db:generate` | Create a SQL migration after changing `src/db/schema.ts` |
 | `npm run db:migrate` | Apply migrations |
 | `npm run db:seed` | Create an admin account and demo library items (skips items if the library is not empty) |
@@ -131,6 +133,8 @@ docs/                  User guide, deployment guide, API reference, accessibilit
 | [Accessibility](docs/ACCESSIBILITY.md) | WCAG 2.2 AA audit, automated checks and manual test steps |
 | [Performance](docs/PERFORMANCE.md) | Lighthouse results for every page and what was fixed |
 | [Design system](docs/DESIGN.md) | Principles, tokens with contrast ratios, components and writing style; live at `/styleguide` |
+| [Visual tests](docs/VISUAL-TESTS.md) | Screenshot comparison of key pages, how strict it is and how to update the baselines |
+| [Browser support](docs/BROWSERS.md) | Which browsers are tested, how, and what to check by hand |
 | [Usability test](docs/USABILITY.md) | Plan, tasks and SUS form for the user test (`npm run sus` scores the answers) |
 
 ## Deployment

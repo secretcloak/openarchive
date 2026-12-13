@@ -35,7 +35,7 @@ test.describe('accessibility', () => {
   });
 
   test('keyboard users always see where focus is', async ({ page }, info) => {
-    test.skip(info.project.name !== 'desktop', 'keyboard checked on desktop');
+    test.skip(!['desktop', 'firefox', 'webkit'].includes(info.project.name), 'keyboard checked on desktop browsers');
     for (const path of ['/', '/search?q=the', '/reading', '/login']) {
       await page.goto(path);
       for (let i = 0; i < 25; i++) {

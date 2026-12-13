@@ -8,7 +8,7 @@ test.describe('small screens', () => {
 
   for (const path of PAGES) {
     test(`${path} fits 360 px`, async ({ page }, info) => {
-      test.skip(info.project.name !== 'mobile', 'checked once, in the mobile project');
+      test.skip(!['mobile', 'iphone'].includes(info.project.name), 'checked in the phone projects');
       await page.goto(path);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       expect(overflow).toBeLessThanOrEqual(0);
@@ -16,7 +16,7 @@ test.describe('small screens', () => {
   }
 
   test('an item page fits 360 px', async ({ page }, info) => {
-    test.skip(info.project.name !== 'mobile', 'checked once, in the mobile project');
+    test.skip(!['mobile', 'iphone'].includes(info.project.name), 'checked in the phone projects');
     await page.goto('/search?q=the');
     const first = page.locator('.item-card h3 a').first();
     test.skip(!(await first.count()), 'needs the demo items');
