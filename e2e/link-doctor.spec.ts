@@ -48,6 +48,7 @@ test.describe('Link Doctor (FR-24)', () => {
     await expect(gone.getByRole('link', { name: /2 April 2021/ })).toHaveAttribute('href', /^\/archive\/20210402093000\//);
     await expect(page.getByRole('row', { name: /localhost/ }).getByText('Not checkable')).toBeVisible();
     await expect(page.getByText(/1 broken or not responding, 1 of them with an archived copy/)).toBeVisible();
+    await expect(page.getByText(/1 could not be checked; open it yourself/)).toBeVisible();
 
     const download = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Download CSV' }).click();
@@ -55,5 +56,14 @@ test.describe('Link Doctor (FR-24)', () => {
 
     results = await new AxeBuilder({ page }).withTags(WCAG).analyze();
     expect(results.violations.map((v) => v.id)).toEqual([]);
+  });
+
+  test('never calls links fine when none of them could be checked', async ({ page }) => {
+    await page.goto('/link-doctor');
+    await page.getByLabel('Links or text with links').fill('Intranet: http://localhost/admin and http://127.0.0.1/notes');
+    await page.getByRole('button', { name: 'Check links' }).click();
+    await expect(page.getByRole('heading', { name: 'Results for 2 links' })).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByText('None of these links could be checked, so open them yourself to be sure.')).toBeVisible();
+    await expect(page.getByText('No broken links')).toHaveCount(0);
   });
 });
