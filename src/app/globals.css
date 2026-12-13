@@ -192,6 +192,17 @@ code, .mono { font-family: var(--font-mono); font-size: .9em; }
 .header-search input { flex: 1; min-height: 44px; padding: .55rem .9rem .55rem 2.5rem; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--ink); font: inherit; }
 .header-search .search-icon { position: absolute; left: .85rem; top: 50%; translate: 0 -50%; width: 18px; height: 18px; color: var(--muted); pointer-events: none; }
 .header-search button { position: absolute; right: 4px; top: 4px; min-height: 36px; padding: .3rem .9rem; border-radius: 999px; }
+/* Header search suggestions (combobox popup) */
+.suggest-pop { position: absolute; top: calc(100% + 6px); left: 0; right: 0; z-index: 30; background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius); box-shadow: var(--shadow-lg); padding: .35rem; }
+.suggest-pop[hidden], .suggest-list[hidden] { display: none; }
+.suggest-list { list-style: none; margin: 0; padding: 0; }
+.suggest-option { display: grid; gap: .1rem; padding: .55rem .7rem; border-radius: var(--radius-sm); cursor: pointer; min-height: 44px; }
+.suggest-option[aria-selected="true"] { background: var(--teal-soft); outline: 2px solid var(--teal); outline-offset: -2px; }
+.suggest-title { color: var(--ink); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.suggest-title mark { background: transparent; color: inherit; font-weight: 700; text-decoration: underline; text-decoration-color: var(--teal); text-underline-offset: 3px; }
+.suggest-meta { color: var(--muted); font-size: .85rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.suggest-empty { margin: 0; padding: .55rem .7rem; color: var(--muted); font-size: .925rem; }
+.suggest-all { display: block; margin-top: .25rem; padding: .55rem .7rem; border-top: 1px solid var(--line); color: var(--teal); font-size: .925rem; font-weight: 500; }
 .main-nav { margin-left: auto; }
 .nav-list { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1.1rem; list-style: none; margin: 0; padding: 0; }
 .nav-list a { color: var(--ink-2); text-decoration: none; font-weight: 500; padding: .5rem 0; display: inline-block; }
