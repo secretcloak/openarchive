@@ -7,6 +7,7 @@ import { cache } from 'react';
 import CitePanel from '@/components/CitePanel';
 import CopyField from '@/components/CopyField';
 import Icon from '@/components/Icon';
+import ImageViewer from '@/components/ImageViewer';
 import Notice from '@/components/Notice';
 import { LicenseBadge, StatusBadge } from '@/components/Badges';
 import { ACCEPTED_TYPES, LANGUAGES, formatBytes, formatCount, formatDate, getCategory, getLicense, viewerKind } from '@/lib/library';
@@ -143,8 +144,7 @@ export default async function ItemPage({ params, searchParams }: PageProps<'/ite
             {kind === 'pdf' || kind === 'text' ? (
               <iframe src={fileUrl} title={`Preview of ${item.title}`} loading="lazy" />
             ) : kind === 'image' ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={fileUrl} alt={item.description?.slice(0, 250) || item.title} />
+              <ImageViewer src={fileUrl} alt={item.description?.slice(0, 250) || item.title} title={item.title} />
             ) : kind === 'video' ? (
               <video src={fileUrl} controls preload="metadata">
                 <a href={`/items/${item.slug}/download`}>Download the video</a>

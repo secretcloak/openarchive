@@ -6,6 +6,8 @@ OpenArchive is a free digital library and web archive inspired by the Internet A
 
 Course 313 Web Engineering group project by team **Folk Valley**: Luqman Shahzad (team lead) and Ahmed Ali.
 
+New to the site? The [user guide](docs/USER-GUIDE.md) walks through every feature with screenshots.
+
 ## Tech stack
 
 | Layer | Technology | Why |
@@ -103,7 +105,7 @@ scripts/               Demo data (db:seed) and the standalone start script
 tests/                 Vitest unit and integration tests
 e2e/                   Playwright browser and accessibility tests
 deploy/                Production Docker Compose, Caddy config
-docs/                  Deployment guide and API reference
+docs/                  User guide, deployment guide, API reference, accessibility, performance and usability
 ```
 
 ## Security at a glance
@@ -118,6 +120,17 @@ docs/                  Deployment guide and API reference
 - **Reports** keep only a shortened IP address (/24 or /48), and the status page shows nothing but the status to someone holding the reference.
 - **Web archive**: every request the capture browser makes (including redirects) is checked against private, loopback and cloud-metadata addresses after DNS resolution, so a capture cannot reach the server's own network. Archived pages are stored without scripts, frames or event handlers and replayed in a sandboxed frame with a `default-src 'none'` policy that only allows that copy's own files.
 - **Uploads**: type detected from the file's bytes (never its name), no HTML or SVG, stored outside the web root under their SHA-256 hash; images lose EXIF/GPS data; files are served with `nosniff` and a sandboxing CSP.
+
+## Documentation
+
+| Document | What it covers |
+| --- | --- |
+| [User guide](docs/USER-GUIDE.md) | Every feature step by step with screenshots, plus the administrator guide |
+| [API](docs/API.md) | The public REST API (also at `/developers`) |
+| [Deployment](docs/DEPLOYMENT.md) | Running OpenArchive on your own domain with HTTPS |
+| [Accessibility](docs/ACCESSIBILITY.md) | WCAG 2.2 AA audit, automated checks and manual test steps |
+| [Performance](docs/PERFORMANCE.md) | Lighthouse results for every page and what was fixed |
+| [Usability test](docs/USABILITY.md) | Plan, tasks and SUS form for the user test (`npm run sus` scores the answers) |
 
 ## Deployment
 

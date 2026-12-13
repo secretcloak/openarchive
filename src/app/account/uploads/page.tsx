@@ -24,6 +24,7 @@ export default async function MyUploadsPage({ searchParams }: PageProps<'/accoun
       {sp.deleted && <Notice kind="success">The item was deleted.</Notice>}
       {list.length === 0 ? (
         <div className="empty">
+          <span className="empty-icon" aria-hidden="true"><Icon name="upload" /></span>
           <h2>No uploads yet</h2>
           <p>Share a public-domain book, a recording you made or a photo you took.</p>
           <Link className="btn" href="/upload">Upload your first item</Link>

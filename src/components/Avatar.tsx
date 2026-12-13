@@ -1,6 +1,8 @@
 import { avatarUrl } from '@/lib/avatar';
 
-const HUES = ['#1d3557', '#0b6e69', '#7a4b2a', '#6b3fa0', '#b03a48', '#1f6f8b', '#2f6b3a', '#9a5b00'];
+/** Number of initials colours (avatar-hue-0 … avatar-hue-7 in globals.css) and the sizes that have a class. */
+const HUE_COUNT = 8;
+const SIZES = [28, 40, 72, 96, 112];
 
 /** Initials for members without a picture: "Maya Lopez" becomes "ML", "maya_l" becomes "MA". */
 export function initials(name: string) {
@@ -24,10 +26,11 @@ export default function Avatar({ user, size = 40, label }: {
     // eslint-disable-next-line @next/next/no-img-element -- small, already-sized image served by our own route
     return <img className="avatar" src={src} width={size} height={size} alt={label ?? ''} loading="lazy" decoding="async" />;
   }
-  const hue = HUES[[...user.username].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % HUES.length];
+  const hue = [...user.username].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % HUE_COUNT;
+  const sizeClass = SIZES.includes(size) ? `avatar-s${size}` : 'avatar-s40';
   return (
-    // The letters are drawn by CSS from data-initials: they are decoration, the name is always written beside them
-    <span className="avatar avatar-initials" data-initials={initials(user.displayName || user.username)}
-      style={{ width: size, height: size, fontSize: Math.round(size * 0.4), background: hue }} {...a11y} />
+    // The letters are drawn by CSS from data-initials: they are decoration, the name is always written beside them.
+    // Colour and size come from classes, because the strict CSP blocks inline style attributes.
+    <span className={`avatar avatar-initials avatar-hue-${hue} ${sizeClass}`} data-initials={initials(user.displayName || user.username)} {...a11y} />
   );
 }

@@ -51,8 +51,10 @@ export default async function SchedulesPage({ searchParams }: PageProps<'/accoun
 
       {rows.length === 0 ? (
         <div className="empty">
+          <span className="empty-icon" aria-hidden="true"><Icon name="archive" /></span>
           <h2>No scheduled pages yet</h2>
           <p>Add a page above, or use “Keep archiving” on any page’s list of archived copies.</p>
+          <Link className="btn" href="/archive">Archive a page</Link>
         </div>
       ) : (
         <ul className="schedule-list" aria-label="Your scheduled pages">

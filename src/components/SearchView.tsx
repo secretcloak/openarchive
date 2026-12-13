@@ -7,6 +7,7 @@ import { LANGUAGES, LICENSES, SORTS, getCategory, getLicense, searchQuery, type 
 import { after } from 'next/server';
 import { search } from '@/lib/server/items';
 import { recordMetric } from '@/lib/server/stats';
+import Icon from './Icon';
 
 /**
  * Search results with filters (FR-11, FR-12). Every filter is a plain GET form field, so the
@@ -133,6 +134,7 @@ export default async function SearchView({ params, basePath, lockType = false }:
           </>
         ) : (
           <div className="empty">
+            <span className="empty-icon" aria-hidden="true"><Icon name="search" /></span>
             <h3>Nothing found</h3>
             <p>
               {params.q ? <>No items match “{params.q}”. </> : null}

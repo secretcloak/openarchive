@@ -114,6 +114,7 @@ export default async function CollectionPage({ params, searchParams }: PageProps
 
       {items.length === 0 ? (
         <div className="empty">
+          <span className="empty-icon" aria-hidden="true"><Icon name="folder" /></span>
           <h2>This collection is empty</h2>
           {editable ? <p>Open any item and use “Add to collection”.</p> : <p>Check back later.</p>}
           <Link className="btn" href="/search">Explore the library</Link>

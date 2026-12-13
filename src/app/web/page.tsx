@@ -73,6 +73,7 @@ export default async function WebPage({ searchParams }: PageProps<'/web'>) {
 
       {n && list.length === 0 && (
         <div className="empty">
+          <span className="empty-icon" aria-hidden="true"><Icon name="archive" /></span>
           <h2>No copies of this page yet</h2>
           <p>Be the first to save it.</p>
           <div className="empty-form"><CaptureForm initialUrl={n.url} signedIn={!!user} /></div>

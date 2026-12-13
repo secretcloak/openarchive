@@ -42,6 +42,10 @@ test.describe('profiles and account (FR-04)', () => {
     await expect(page).not.toHaveURL(/\/login/);
 
     await page.goto('/account');
+    // Without a picture the initials sit on a coloured circle (set by class: the CSP blocks style attributes)
+    const initials = page.locator('.nav-user .avatar-initials');
+    await expect(initials).toBeVisible();
+    expect(await initials.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toMatch(/^rgba\(0, 0, 0, 0\)$|^rgb\(242, 238, 230\)$/);
     await page.getByRole('link', { name: 'Edit profile' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Edit your profile' })).toBeVisible();
     await checkA11y();

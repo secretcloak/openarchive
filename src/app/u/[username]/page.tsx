@@ -10,6 +10,7 @@ import { publicCollectionsByOwner } from '@/lib/server/collections';
 import { getCurrentUser } from '@/lib/server/dal';
 import { env } from '@/lib/server/env';
 import { getPublicProfile } from '@/lib/server/profile';
+import Icon from '@/components/Icon';
 
 type Props = PageProps<'/u/[username]'>;
 
@@ -74,6 +75,7 @@ export default async function ProfilePage({ params }: Props) {
         </div>
         {p.uploads.length ? <ItemGrid items={p.uploads} /> : (
           <div className="empty">
+            <span className="empty-icon" aria-hidden="true"><Icon name="file" /></span>
             <p>{own ? 'Nothing published yet. Your uploads appear here once they are approved.' : `${name} has not published anything yet.`}</p>
             {own && <Link className="btn" href="/upload">Upload an item</Link>}
           </div>
