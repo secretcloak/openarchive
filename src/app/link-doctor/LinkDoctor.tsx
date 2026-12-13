@@ -60,6 +60,9 @@ export default function LinkDoctor({ signedIn }: { signedIn: boolean }) {
   const toArchive = (results ?? []).filter((r) => !r.copy && (r.status === 'ok' || r.status === 'moved'));
   const broken = (results ?? []).filter((r) => r.status === 'broken' || r.status === 'unreachable');
   const rescued = broken.filter((r) => r.copy).length;
+  // "Could not check" and "Not checkable" links are unknown, so the summary must not call them fine
+  const unchecked = (results ?? []).filter((r) => r.status === 'restricted' || r.status === 'invalid').length;
+  const checked = (results?.length ?? 0) - unchecked;
 
   const download = () => {
     const blob = new Blob([`﻿${csv(results ?? [])}`], { type: 'text/csv;charset=utf-8' });
@@ -102,7 +105,14 @@ export default function LinkDoctor({ signedIn }: { signedIn: boolean }) {
             <div>
               <h2 id="results-heading">Results for {results.length} {results.length === 1 ? 'link' : 'links'}</h2>
               <p className="muted">
-                {broken.length === 0 ? 'No broken links. ' : `${broken.length} broken or not responding${rescued ? `, ${rescued} of them with an archived copy you can link to instead` : ''}. `}
+                {broken.length > 0
+                  ? `${broken.length} broken or not responding${rescued ? `, ${rescued} of them with an archived copy you can link to instead` : ''}. `
+                  : checked === 0
+                    ? `None of these links could be checked, so open ${unchecked === 1 ? 'it' : 'them'} yourself to be sure. `
+                    : unchecked > 0
+                      ? `No broken links among the ${checked} we could check. `
+                      : 'No broken links. '}
+                {checked > 0 && unchecked > 0 && `${unchecked} could not be checked; open ${unchecked === 1 ? 'it' : 'them'} yourself to be sure. `}
                 {toArchive.length > 0 && `${toArchive.length} working ${toArchive.length === 1 ? 'link has' : 'links have'} no archived copy yet.`}
               </p>
             </div>

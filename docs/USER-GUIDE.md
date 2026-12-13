@@ -204,7 +204,9 @@ Link Doctor finds broken links in a reading list or bibliography and points you 
    - **Could not check** means the site refused our check (some sites block robots), and **Not checkable** means the address is not a public web page. Open these links yourself to be sure.
 6. Select **Download CSV** to keep the results in a spreadsheet.
 
-Nothing you paste is stored. (In the screenshot, the test computer could not reach outside sites, so every link shows **Could not check**.)
+When some links could not be checked, the summary above the table says how many, so you know to open them yourself.
+
+Nothing you paste is stored.
 
 ## 10. Reading preferences and installing the app
 
@@ -238,13 +240,13 @@ The app opens in its own window, starts faster and shows a friendly page when yo
 
 ## 12. Administrator guide
 
-Administrators reach these pages from **My account** (select your name at the top right), which has buttons for **Admin dashboard**, **Review uploads**, **Reports** and **Web archive settings**. The tabs at the top of each admin page move between them. Two-step login is required for every administrator account, and every action below is written to the audit log.
+Administrators see an **Admin** link at the top of every page. A red number next to it counts the uploads and reports waiting. The tabs at the top of each admin page move between them, and **My account** has the same shortcuts. Two-step login is required for every administrator account, and every action below is written to the audit log.
 
 ### Statistics
 
 ![The admin Statistics page with tiles for active members, published items, items waiting for review and other counts for the last 30 days](images/12-admin-stats.png)
 
-1. Select **Admin dashboard**. The **Statistics** page shows the last 30 days compared with the 30 days before: members, items, downloads, captures, reports and more.
+1. Select **Admin**. The **Statistics** page shows the last 30 days compared with the 30 days before: members, items, downloads, captures, reports and more.
 2. Select a tile to open the list behind it. No individual visitor is tracked.
 
 ### Moderation queue (uploads)
