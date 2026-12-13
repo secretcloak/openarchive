@@ -130,6 +130,7 @@ docs/                  User guide, deployment guide, API reference, accessibilit
 | [Deployment](docs/DEPLOYMENT.md) | Running OpenArchive on your own domain with HTTPS |
 | [Accessibility](docs/ACCESSIBILITY.md) | WCAG 2.2 AA audit, automated checks and manual test steps |
 | [Performance](docs/PERFORMANCE.md) | Lighthouse results for every page and what was fixed |
+| [Design system](docs/DESIGN.md) | Principles, tokens with contrast ratios, components and writing style; live at `/styleguide` |
 | [Usability test](docs/USABILITY.md) | Plan, tasks and SUS form for the user test (`npm run sus` scores the answers) |
 
 ## Deployment
