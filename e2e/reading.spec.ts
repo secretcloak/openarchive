@@ -22,14 +22,15 @@ test.describe('reading preferences and install as an app (FR-31)', () => {
     await choose(page, 'OpenDyslexic');
     await expect(html).toHaveAttribute('data-font', 'dyslexic');
 
-    // Saving never moves keyboard focus, so arrow keys keep working in a group
-    await page.getByRole('radio', { name: 'Atkinson Hyperlegible' }).focus();
-    await choose(page, 'OpenDyslexic', () => page.keyboard.press('ArrowRight'));
-    await expect(page.getByRole('radio', { name: 'OpenDyslexic' })).toBeFocused();
+    // Saving never moves keyboard focus, so arrow keys keep working in a group.
+    // Start on the chosen option: an arrow key then moves to, and picks, its neighbour.
+    await page.getByRole('radio', { name: 'OpenDyslexic' }).focus();
     await choose(page, 'Atkinson Hyperlegible', () => page.keyboard.press('ArrowLeft'));
     await expect(page.getByRole('radio', { name: 'Atkinson Hyperlegible' })).toBeFocused();
     await expect(html).toHaveAttribute('data-font', 'hyperlegible');
-    await choose(page, 'OpenDyslexic');
+    await choose(page, 'OpenDyslexic', () => page.keyboard.press('ArrowRight'));
+    await expect(page.getByRole('radio', { name: 'OpenDyslexic' })).toBeFocused();
+    await expect(html).toHaveAttribute('data-font', 'dyslexic');
 
     // Applied by the server on the next page, before any script runs
     await page.goto('/about');
