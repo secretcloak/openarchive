@@ -1,6 +1,13 @@
 import type { Metadata, Viewport } from 'next';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import ServiceWorker from '@/components/ServiceWorker';
+import { THEME_COLORS, htmlAttributes } from '@/lib/reading';
+import { readingPrefs } from '@/lib/server/reading';
+import '@fontsource/atkinson-hyperlegible-next/400.css';
+import '@fontsource/atkinson-hyperlegible-next/700.css';
+import '@fontsource/opendyslexic/400.css';
+import '@fontsource/opendyslexic/700.css';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -13,21 +20,29 @@ export const metadata: Metadata = {
   twitter: { card: 'summary_large_image' },
 };
 
-export const viewport: Viewport = {
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#faf8f4' },
-    { media: '(prefers-color-scheme: dark)', color: '#12161f' },
-  ],
-};
+/** Browser bar colour follows the reader's chosen theme (FR-31). */
+export async function generateViewport(): Promise<Viewport> {
+  const { theme } = await readingPrefs();
+  if (theme !== 'system') return { themeColor: THEME_COLORS[theme] };
+  return {
+    themeColor: [
+      { media: '(prefers-color-scheme: light)', color: THEME_COLORS.light },
+      { media: '(prefers-color-scheme: dark)', color: THEME_COLORS.dark },
+    ],
+  };
+}
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  // Applied on the server, so the chosen look is there from the first paint
+  const prefs = await readingPrefs();
   return (
-    <html lang="en">
+    <html lang="en" {...htmlAttributes(prefs)}>
       <body>
         <a className="skip-link" href="#main">Skip to content</a>
         <Header />
         <main id="main" tabIndex={-1}>{children}</main>
         <Footer />
+        <ServiceWorker />
       </body>
     </html>
   );

@@ -21,6 +21,8 @@ const GROUPS: Group[] = [
     title: 'Getting started',
     items: [
       { id: 'account-needed', q: 'Do I need an account?', a: <p>No. Anyone can search, read, play, download and cite items, and browse the web archive. You need a free account to upload, save favourites, build collections and archive new pages.</p> },
+      { id: 'reading', q: 'Can I make the text bigger, use dark mode or a dyslexia-friendly font?', a: <p>Yes. Open <Link href="/reading">Reading preferences</Link> from the <strong>Aa</strong> button at the top of every page. You can choose light or dark colours, four text sizes, the Atkinson Hyperlegible or OpenDyslexic typefaces and wider spacing. Your choices are saved on this device, with or without an account.</p> },
+      { id: 'install', q: 'Can I install OpenArchive as an app?', a: <p>Yes. In Chrome or Edge, use the install icon in the address bar. On an iPhone or iPad, tap Share, then Add to Home Screen. On Android, open the browser menu, then Install app. The app opens in its own window and shows a helpful page when you are offline.</p> },
       { id: 'cost', q: 'Does it cost anything?', a: <p>No. OpenArchive is free, has no adverts and no paid tiers.</p> },
       { id: 'verify-email', q: 'I did not get the confirmation email', a: <p>Check your spam folder first. Emails can take a few minutes. If it still has not arrived, <Link href="/check-email">send a new confirmation link</Link> or <Link href="/contact">contact us</Link>.</p> },
       { id: 'forgot-password', q: 'I forgot my password', a: <p>Use <Link href="/forgot-password">Forgot password</Link>. We email you a link that works once, for one hour. For your safety, resetting your password signs you out everywhere else.</p> },
