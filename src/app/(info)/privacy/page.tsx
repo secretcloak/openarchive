@@ -12,6 +12,8 @@ const DATA = [
   { what: 'Account: username, email address, password', why: 'To let you log in and to email you about your account', kept: 'Until you delete your account. Passwords are stored only as an Argon2id hash, never as text.' },
   { what: 'Profile: display name, bio and picture, if you add them', why: 'To show who shared an item. Your profile page and published uploads are public.', kept: 'Until you change them or delete your account. Location and camera details are removed from pictures.' },
   { what: 'Session cookie', why: 'To keep you logged in', kept: 'Up to 14 days, or until you log out' },
+  { what: 'Two-step log-in cookie, if you use two-step login', why: 'To remember that your password was right while you enter your code', kept: '10 minutes, or until you finish logging in' },
+  { what: 'Reading preferences cookie, if you change them', why: 'To show the colours, text size and typeface you chose', kept: '1 year, or until you choose Back to standard. It holds only your choices.' },
   { what: 'Your uploads, collections, favourites and archive requests', why: 'To provide the service you asked for', kept: 'Until you delete them or your account' },
   { what: 'Reports and contact messages, with the name and email you give', why: 'To handle them and reply to you', kept: '2 years, then deleted automatically' },
   { what: 'Network part of your IP address (for example 203.0.113.0/24)', why: 'To spot abuse of the report and contact forms', kept: 'With the report or message' },
@@ -61,9 +63,15 @@ export default function PrivacyPage() {
       <section aria-labelledby="p3">
         <h2 id="p3">Cookies</h2>
         <p>
-          We use one cookie, and only after you log in: a session cookie that keeps you signed in. It is marked HttpOnly and Secure, so
-          scripts cannot read it and it only travels over HTTPS. There are no advertising, analytics or tracking cookies, so there is no
-          cookie banner to click through.
+          We only use cookies that make the site work. The session cookie keeps you signed in after you log in. If you use two-step
+          login, a second cookie remembers for up to 10 minutes that your password was right. Both are marked HttpOnly and Secure, so
+          scripts cannot read them and they only travel over HTTPS. If you change your <Link href="/reading">reading preferences</Link>,
+          a third cookie stores those choices and nothing else.
+        </p>
+        <p>
+          If your browser supports it, OpenArchive also keeps a copy of its offline page and its stylesheets and scripts on your device,
+          so pages open faster and you see a helpful page when you lose your connection. No pages you visit and nothing about you is
+          stored. There are no advertising, analytics or tracking cookies, so there is no cookie banner to click through.
         </p>
       </section>
 

@@ -7,8 +7,8 @@
 export const PUBLIC_PATHS: RegExp[] = [
   /^\/$/,
   /^\/(login|login\/two-step|register|verify-email|check-email|forgot-password|reset-password|account-deleted)$/,
-  /^\/(search|library|items|collections|archive|web|replay|report|link-doctor|developers|u|about|help|contact|terms|privacy|copyright)(\/.*)?$/,
-  /^\/(healthz|robots\.txt|sitemap\.xml|manifest\.webmanifest|favicon\.svg|icon.*|apple-icon.*|opengraph-image.*|twitter-image.*)$/,
+  /^\/(search|library|items|collections|archive|web|replay|report|link-doctor|developers|u|about|help|contact|terms|privacy|copyright|reading|offline|icons)(\/.*)?$/,
+  /^\/(healthz|robots\.txt|sitemap\.xml|manifest\.webmanifest|sw\.js|favicon\.svg|icon.*|apple-icon.*|opengraph-image.*|twitter-image.*)$/,
   /^\/api\/v1(\/.*)?$/, // API routes check access themselves and answer with 401/403
 ];
 

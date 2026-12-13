@@ -21,6 +21,11 @@ export default async function Header() {
             <li><NavLink href="/search" prefixes={['/search', '/library', '/items']}>Library</NavLink></li>
             <li><NavLink href="/collections" prefixes={['/collections']}>Collections</NavLink></li>
             <li><NavLink href="/archive" prefixes={['/archive', '/web']}>Web Archive</NavLink></li>
+            <li>
+              <NavLink href="/reading" className="header-reading" title="Reading preferences: colours, text size and typeface">
+                <span aria-hidden="true">Aa</span><span className="visually-hidden">Reading preferences</span>
+              </NavLink>
+            </li>
             {user ? (
               <>
                 <li><NavLink href="/upload">Upload</NavLink></li>
