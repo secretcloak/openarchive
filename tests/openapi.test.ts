@@ -19,6 +19,8 @@ import { GET as itemRoute } from '@/app/api/v1/items/[slug]/route';
 import { GET as snapshotsRoute } from '@/app/api/v1/snapshots/route';
 import { GET as snapshotRoute } from '@/app/api/v1/snapshots/[id]/route';
 import { GET as diffRoute } from '@/app/api/v1/snapshots/[id]/diff/route';
+import { GET as itemCitationRoute } from '@/app/api/v1/items/[slug]/citation/route';
+import { GET as snapshotCitationRoute } from '@/app/api/v1/snapshots/[id]/citation/route';
 import { POST as createCaptureRoute } from '@/app/api/v1/captures/route';
 import { GET as captureRoute } from '@/app/api/v1/captures/[id]/route';
 import { POST as linkCheckRoute } from '@/app/api/v1/link-check/route';
@@ -156,6 +158,35 @@ describe('real responses match the schemas', () => {
     const diff = await (await diffRoute(new Request(`http://x/api/v1/snapshots/${snapB}/diff?to=${snapA}`), ctx({ id: String(snapB) }))).json();
     expectMatches('SnapshotDiff', diff);
     expect(diff.summary).toMatchObject({ words_added: 1, words_removed: 1 });
+  });
+
+  test('citations: JSON, plain text and reference-manager files (FR-10)', async () => {
+    const item = await itemCitationRoute(new Request('http://x/api/v1/items/old-songs/citation'), ctx({ slug: 'old-songs' }));
+    const body = await item.json();
+    expectMatches('Citations', body);
+    expect(body.data.citations.apa.text).toMatch(/^Anon\. \(1920\)\. Old Songs \[Audio\]\. OpenArchive\. https?:\/\/.+\/items\/old-songs$/);
+    expect(body.data.citations.apa.html).toContain('<i>Old Songs</i>');
+
+    const snap = await (await snapshotCitationRoute(new Request('http://x'), ctx({ id: String(snapB) }))).json();
+    expectMatches('Citations', snap);
+    expect(snap.data.citations.mla.text).toContain('OpenArchive, 1 June 2025');
+
+    const bib = await snapshotCitationRoute(new Request('http://x/?format=bibtex'), ctx({ id: String(snapA) }));
+    expect(bib.headers.get('content-type')).toMatch(/^application\/x-bibtex/);
+    expect(bib.headers.get('content-disposition')).toMatch(/attachment; filename="example2025\.bib"/);
+    expect(await bib.text()).toMatch(/^@misc\{example2025,/);
+
+    const ris = await itemCitationRoute(new Request('http://x/?format=ris'), ctx({ slug: 'field-notes' }));
+    expect(ris.headers.get('content-type')).toMatch(/^application\/x-research-info-systems/);
+    expect(await ris.text()).toMatch(/^TY {2}- BOOK\r\n/);
+
+    const plain = await itemCitationRoute(new Request('http://x/?format=ieee'), ctx({ slug: 'old-songs' }));
+    expect(plain.headers.get('content-type')).toMatch(/^text\/plain/);
+
+    const bad = await itemCitationRoute(new Request('http://x/?format=harvard'), ctx({ slug: 'old-songs' }));
+    expect(bad.status).toBe(400);
+    expectMatches('Problem', await bad.json());
+    expect((await itemCitationRoute(new Request('http://x'), ctx({ slug: 'nope' }))).status).toBe(404);
   });
 
   test('captures: create and read back', async () => {
