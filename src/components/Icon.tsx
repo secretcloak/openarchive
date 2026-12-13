@@ -28,6 +28,10 @@ const PATHS: Record<string, ReactNode> = {
   globe: <><circle cx="12" cy="12" r="10" /><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20" /></>,
   folder: <path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8L10 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2z" />,
   plus: <path d="M12 5v14M5 12h14" />,
+  minus: <path d="M5 12h14" />,
+  close: <path d="M18 6 6 18M6 6l12 12" />,
+  expand: <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />,
+  fit: <path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5" />,
 };
 
 export default function Icon({ name, className }: { name: string; className?: string }) {
