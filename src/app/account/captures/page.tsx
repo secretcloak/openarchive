@@ -28,6 +28,7 @@ export default async function MyCapturesPage() {
       </header>
       {list.length === 0 ? (
         <div className="empty">
+          <span className="empty-icon" aria-hidden="true"><Icon name="archive" /></span>
           <h2>Nothing archived yet</h2>
           <p>Save a page you want to cite, or one that might change.</p>
           <Link className="btn" href="/archive">Archive a page</Link>

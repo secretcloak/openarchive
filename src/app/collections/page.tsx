@@ -4,6 +4,7 @@ import { CollectionGrid } from '@/components/CollectionCard';
 import Pagination from '@/components/Pagination';
 import { getCurrentUser } from '@/lib/server/dal';
 import { listPublicCollections } from '@/lib/server/collections';
+import Icon from '@/components/Icon';
 
 export const metadata: Metadata = {
   title: 'Collections',
@@ -26,8 +27,10 @@ export default async function CollectionsPage({ searchParams }: PageProps<'/coll
       </header>
       {total === 0 ? (
         <div className="empty">
+          <span className="empty-icon" aria-hidden="true"><Icon name="folder" /></span>
           <h2>No public collections yet</h2>
           <p>Be the first: group your favourite items and make the collection public.</p>
+          <Link className="btn" href="/account/collections">Create a collection</Link>
         </div>
       ) : (
         <>

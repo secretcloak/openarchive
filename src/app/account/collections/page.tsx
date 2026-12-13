@@ -6,6 +6,7 @@ import { requireUser } from '@/lib/server/dal';
 import { listOwnCollections, VISIBILITY_LABELS } from '@/lib/server/collections';
 import CollectionForm from '@/app/collections/CollectionForm';
 import { createCollectionAction } from '@/app/collections/actions';
+import Icon from '@/components/Icon';
 
 export const metadata: Metadata = { title: 'My collections', robots: { index: false } };
 
@@ -26,6 +27,7 @@ export default async function MyCollectionsPage({ searchParams }: PageProps<'/ac
           <h2 id="mine-heading" className="visually-hidden">Your collections</h2>
           {list.length === 0 ? (
             <div className="empty">
+              <span className="empty-icon" aria-hidden="true"><Icon name="folder" /></span>
               <h2>No collections yet</h2>
               <p>Create one here, or use “Add to collection” on any item page.</p>
             </div>
