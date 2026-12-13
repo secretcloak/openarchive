@@ -105,7 +105,7 @@ scripts/               Demo data (db:seed) and the standalone start script
 tests/                 Vitest unit and integration tests
 e2e/                   Playwright browser and accessibility tests
 deploy/                Production Docker Compose, Caddy config
-docs/                  User guide, deployment guide, API reference, accessibility and performance audits
+docs/                  User guide, deployment guide, API reference, accessibility, performance and usability
 ```
 
 ## Security at a glance
@@ -130,6 +130,7 @@ docs/                  User guide, deployment guide, API reference, accessibilit
 | [Deployment](docs/DEPLOYMENT.md) | Running OpenArchive on your own domain with HTTPS |
 | [Accessibility](docs/ACCESSIBILITY.md) | WCAG 2.2 AA audit, automated checks and manual test steps |
 | [Performance](docs/PERFORMANCE.md) | Lighthouse results for every page and what was fixed |
+| [Usability test](docs/USABILITY.md) | Plan, tasks and SUS form for the user test (`npm run sus` scores the answers) |
 
 ## Deployment
 
