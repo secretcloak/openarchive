@@ -167,7 +167,7 @@ export default function HeaderSearch() {
       />
       <button type="submit" className="btn-sm">Search</button>
       <div className="suggest-pop" hidden={!expanded}>
-        <ul id={listId} role="listbox" aria-label="Suggested titles" className="suggest-list" hidden={!listboxShown}>
+        <ul id={listId} role="listbox" aria-label="Search suggestions" className="suggest-list" hidden={!listboxShown}>
           {items.map((item, i) => (
             <li
               key={item.id}

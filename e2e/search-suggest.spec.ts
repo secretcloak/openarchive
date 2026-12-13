@@ -7,7 +7,7 @@ test.describe('header search suggestions', () => {
     await page.goto('/library');
     const box = page.getByRole('combobox', { name: 'Search the library' });
     await box.fill('gettys');
-    const list = page.getByRole('listbox', { name: 'Suggested titles' });
+    const list = page.getByRole('listbox', { name: 'Search suggestions' });
     await expect(list).toBeVisible();
     await expect(box).toHaveAttribute('aria-expanded', 'true');
     const option = list.getByRole('option', { name: /Gettysburg Address/ });
@@ -27,9 +27,9 @@ test.describe('header search suggestions', () => {
     await page.goto('/library');
     const box = page.getByRole('combobox', { name: 'Search the library' });
     await box.fill('pride');
-    await expect(page.getByRole('listbox', { name: 'Suggested titles' })).toBeVisible();
+    await expect(page.getByRole('listbox', { name: 'Search suggestions' })).toBeVisible();
     await box.press('Escape');
-    await expect(page.getByRole('listbox', { name: 'Suggested titles' })).toBeHidden();
+    await expect(page.getByRole('listbox', { name: 'Search suggestions' })).toBeHidden();
     await expect(box).toHaveAttribute('aria-expanded', 'false');
     await expect(box).toHaveValue('pride');
     await box.press('Enter');
@@ -53,7 +53,7 @@ test.describe('header search suggestions', () => {
     await expect(page.getByRole('status').filter({ hasText: 'No matching titles.' })).toBeAttached();
 
     await box.fill('the');
-    await expect(page.getByRole('listbox', { name: 'Suggested titles' })).toBeVisible();
+    await expect(page.getByRole('listbox', { name: 'Search suggestions' })).toBeVisible();
     for (const colorScheme of ['light', 'dark'] as const) {
       await page.emulateMedia({ colorScheme });
       const a11y = await new AxeBuilder({ page }).include('.header-search').analyze();
@@ -69,7 +69,7 @@ test.describe('header search suggestions', () => {
     });
     const box = page.getByRole('combobox', { name: 'Search the library' });
     await box.pressSequentially('gettysburg', { delay: 40 });
-    await expect(page.getByRole('listbox', { name: 'Suggested titles' })).toBeVisible();
+    await expect(page.getByRole('listbox', { name: 'Search suggestions' })).toBeVisible();
     expect(calls).toBeLessThanOrEqual(2);
   });
 });
