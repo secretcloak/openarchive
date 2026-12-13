@@ -1071,3 +1071,4 @@ details.add-to-collection fieldset { border: 0; padding: 0; margin: 0; }
   .btn-sm { min-height: 40px; }
   .breadcrumbs a, .footer-grid a, .tag-list a { display: inline-block; padding-block: .45rem; }
 }
+.wizard { min-height: 100vh; } /* keeps the footer still while the wizard hides the later steps (CLS) */

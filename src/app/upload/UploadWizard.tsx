@@ -89,15 +89,14 @@ export default function UploadWizard() {
     <div className="wizard">
       <h1 ref={headingRef} tabIndex={-1}>Upload to the library</h1>
       <p className="lead muted">Share openly licensed work. A moderator reviews every upload before it goes public.</p>
-      {mounted && (
-        <ol className="steps" aria-label="Progress">
-          {STEPS.map((label, i) => (
-            <li key={label} aria-current={i === step ? 'step' : undefined} className={i < step ? 'done' : undefined}>
-              <span>{label}</span>
-            </li>
-          ))}
-        </ol>
-      )}
+      {/* Rendered on the server too, so it does not push the form down when scripts start (CLS) */}
+      <ol className="steps" aria-label="Progress">
+        {STEPS.map((label, i) => (
+          <li key={label} aria-current={i === step ? 'step' : undefined} className={i < step ? 'done' : undefined}>
+            <span>{label}</span>
+          </li>
+        ))}
+      </ol>
       {state.error && <Notice kind="error">{state.error}</Notice>}
 
       <form ref={formRef} action={formAction} onSubmit={onSubmit} encType="multipart/form-data" noValidate={mounted}>

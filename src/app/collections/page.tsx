@@ -30,10 +30,11 @@ export default async function CollectionsPage({ searchParams }: PageProps<'/coll
           <span className="empty-icon" aria-hidden="true"><Icon name="folder" /></span>
           <h2>No public collections yet</h2>
           <p>Be the first: group your favourite items and make the collection public.</p>
-          <Link className="btn" href="/account/collections">Create a collection</Link>
+          <Link className="btn" href={user ? '/account/collections' : '/login?next=/account/collections'}>Create a collection</Link>
         </div>
       ) : (
         <>
+          <h2 className="visually-hidden">Public collections</h2>
           <CollectionGrid collections={collections} />
           <Pagination page={page} pages={pages} href={(p) => `/collections${p > 1 ? `?page=${p}` : ''}`} />
         </>
