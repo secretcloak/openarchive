@@ -1112,3 +1112,43 @@ details.add-to-collection fieldset { border: 0; padding: 0; margin: 0; }
   .breadcrumbs a, .footer-grid a, .tag-list a { display: inline-block; padding-block: .45rem; }
 }
 .wizard { min-height: 100vh; } /* keeps the footer still while the wizard hides the later steps (CLS) */
+
+/* ---------- Print (issue #11) ----------
+   Prints the content only: black on white, no navigation, buttons or forms, link addresses
+   written out, and no page breaks inside cards, tables or citations. The chosen citation
+   style prints because the cite panel shows only that one. */
+@media print {
+  :root, :root[data-theme] {
+    --paper: #fff; --paper-2: #fff; --surface: #fff; --ink: #000; --ink-2: #000; --muted: #333;
+    --line: #bbb; --line-strong: #888; --navy: #000; --teal: #000;
+  }
+  @page { size: A4; margin: 16mm 14mm; }
+  html { font-size: 11pt; }
+  body { background: #fff !important; color: #000 !important; }
+  .site-header, .site-footer, .skip-link, .breadcrumbs, .header-search, .main-nav,
+  .btn, button, form, .save-controls, .side-actions, .stats-row, .report-link, .cite-styles, .cite-actions,
+  .cite .field-hint, .copy-field button, .image-zoom-open, .image-dialog, .install-card, .replay-nav,
+  .replay-report, .replay-frame, video, audio, iframe, .pagination, .admin-tabs-wrap, .skeleton { display: none !important; }
+  .container { max-width: none; padding-inline: 0; }
+  .item-layout { display: block; }
+  .side-card, .card, .form-card, .notice, .viewer { box-shadow: none !important; border: 1px solid #bbb; background: #fff !important; }
+  .side-card, .card, .cite-out, table, tr, figure, pre, blockquote, .fingerprint, .faq-item, .notice { break-inside: avoid; }
+  h1, h2, h3 { break-after: avoid; color: #000; }
+  .viewer img { max-height: 120mm; background: none; }
+  .replay-banner, .replay-bar { background: #fff !important; color: #000 !important; border-bottom: 1px solid #000; }
+  .replay-banner * { color: #000 !important; }
+  .badge { border: 1px solid #888; background: #fff !important; color: #000 !important; }
+  a { color: #000; text-decoration: underline; }
+  main a[href^="http"]::after { content: " (" attr(href) ")"; font-size: .85em; word-break: break-all; }
+  main .cite a::after, main .tag-list a::after { content: none; }
+  .fingerprint, pre, code { white-space: pre-wrap; word-break: break-all; }
+  .visually-hidden { display: none; }
+  .side-card:has(.side-actions), .info-nav, .info-toc { display: none !important; }
+  .info-layout { display: block; }
+  /* Print every FAQ answer, not only the open ones */
+  details::details-content { content-visibility: visible; display: block; }
+  details > summary { list-style: none; font-weight: 700; }
+  details > summary::-webkit-details-marker, summary svg { display: none; }
+  .faq { border: 0; border-bottom: 1px solid #bbb; border-radius: 0; padding-inline: 0; }
+  main .replay-original::after { content: none; }
+}
