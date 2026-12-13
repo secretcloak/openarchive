@@ -972,6 +972,11 @@ details.add-to-collection fieldset { border: 0; padding: 0; margin: 0; }
 .avatar { display: inline-block; flex: none; border-radius: 50%; object-fit: cover; background: var(--paper-2); box-shadow: 0 0 0 1px var(--line); vertical-align: middle; }
 .avatar-initials { display: inline-grid; place-items: center; color: #fff; font-weight: 700; letter-spacing: .02em; line-height: 1; user-select: none; }
 .avatar-initials::before { content: attr(data-initials); }
+.avatar-hue-0 { background: #1d3557; } .avatar-hue-1 { background: #0b6e69; } .avatar-hue-2 { background: #7a4b2a; } .avatar-hue-3 { background: #6b3fa0; }
+.avatar-hue-4 { background: #b03a48; } .avatar-hue-5 { background: #1f6f8b; } .avatar-hue-6 { background: #2f6b3a; } .avatar-hue-7 { background: #9a5b00; }
+.avatar-s28 { width: 28px; height: 28px; font-size: 11px; } .avatar-s40 { width: 40px; height: 40px; font-size: 16px; }
+.avatar-s72 { width: 72px; height: 72px; font-size: 29px; } .avatar-s96 { width: 96px; height: 96px; font-size: 38px; }
+.avatar-s112 { width: 112px; height: 112px; font-size: 45px; }
 .nav-user { display: inline-flex; align-items: center; gap: .5rem; }
 .nav-user .avatar { box-shadow: none; width: 24px; height: 24px; margin-block: -4px; }
 .nav-user .avatar-initials { font-size: .7rem !important; }
