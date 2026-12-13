@@ -1,3 +1,4 @@
+import { ShortcutsHint } from './KeyboardShortcuts';
 import Link from 'next/link';
 import BrandMark from './BrandMark';
 import { CATEGORIES } from '@/lib/categories';
@@ -45,6 +46,7 @@ export default function Footer() {
       </div>
       <div className="container footer-bottom">
         <span>© {new Date().getFullYear()} OpenArchive · Folk Valley</span>
+        <ShortcutsHint />
         <span>Content is shared under the licence shown on each item.</span>
       </div>
     </footer>

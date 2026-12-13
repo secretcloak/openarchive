@@ -1113,6 +1113,22 @@ details.add-to-collection fieldset { border: 0; padding: 0; margin: 0; }
 }
 .wizard { min-height: 100vh; } /* keeps the footer still while the wizard hides the later steps (CLS) */
 
+/* ---------- Keyboard shortcuts (issue #15) ---------- */
+kbd { display: inline-block; min-width: 1.6em; padding: .05rem .4rem; border: 1px solid var(--line-strong); border-bottom-width: 2px; border-radius: 5px; background: var(--surface); color: var(--ink); font: 600 .85em/1.4 var(--font-mono); text-align: center; }
+.shortcuts-dialog { width: min(92vw, 520px); padding: 1.25rem 1.5rem 1.5rem; border: 1px solid var(--line-strong); border-radius: var(--radius-lg); background: var(--surface); color: var(--ink); box-shadow: var(--shadow-lg); }
+.shortcuts-dialog::backdrop { background: rgb(14 20 32 / 55%); }
+.shortcuts-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: .75rem; }
+.shortcuts-head h2 { margin: 0; font-size: 1.35rem; }
+.shortcuts-head .icon-btn { display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); cursor: pointer; }
+.shortcuts-head .icon-btn svg { width: 20px; height: 20px; max-width: none; }
+.shortcuts-table { width: 100%; border-collapse: collapse; margin-bottom: .75rem; }
+.shortcuts-table th { text-align: left; font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); padding: .4rem .25rem; border-bottom: 1px solid var(--line); }
+.shortcuts-table td { padding: .55rem .25rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+.shortcuts-table td:first-child { white-space: nowrap; width: 9rem; }
+.shortcuts-hint { color: var(--muted); font-size: inherit; }
+.shortcuts-hint kbd { font-size: .8em; }
+@media (pointer: coarse) { .shortcuts-hint { display: none; } }
+
 /* ---------- Print (issue #11) ----------
    Prints the content only: black on white, no navigation, buttons or forms, link addresses
    written out, and no page breaks inside cards, tables or citations. The chosen citation
