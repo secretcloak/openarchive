@@ -65,7 +65,7 @@ test.describe('reading preferences and install as an app (FR-31)', () => {
     await context.close();
   });
 
-  test('can be installed and has an offline page', async ({ page, request, context }) => {
+  test('can be installed and has an offline page', async ({ page, request, context, browserName }) => {
     const res = await request.get('/manifest.webmanifest');
     expect(res.ok()).toBe(true);
     const manifest = await res.json();
@@ -81,7 +81,10 @@ test.describe('reading preferences and install as an app (FR-31)', () => {
     await page.goto('/offline');
     await expect(page.getByRole('heading', { name: 'You are offline' })).toBeVisible();
 
-    // With the network gone, any page falls back to the cached offline page, styled
+    // With the network gone, any page falls back to the cached offline page, styled.
+    // Playwright's offline switch does not reach service workers in Firefox, so this part is
+    // checked in Chromium and WebKit only; docs/BROWSERS.md lists it as a manual check for Firefox.
+    if (browserName === 'firefox') return;
     await page.goto('/');
     await expect.poll(() => page.evaluate(async () => !!navigator.serviceWorker.controller && !!(await caches.match('/offline'))), { timeout: 10_000 }).toBe(true);
     await context.setOffline(true);

@@ -47,12 +47,17 @@ These are the places where the engines are known to differ, and worth a look whe
   highlight each item" is on in Safari's settings. That is a Safari setting, not a site bug.
 - **`<dialog>`** (keyboard shortcuts help, image viewer): supported in all three since 2022.
 - **`:has()`** (used in the print stylesheet): supported in all three since late 2023.
+- **Offline page in Firefox**: the automated check that pages fall back to the offline page runs in
+  Chromium and WebKit only, because Playwright's offline switch does not reach service workers in
+  Firefox. To check by hand: open the site in Firefox, visit two pages, turn off the network
+  (or use File → Work Offline), and open another page.
 - **Install as an app**: Safari on iPhone uses Share → Add to Home Screen rather than an install
   prompt.
 
 ## Status
 
-The Firefox and WebKit projects were added and listed correctly (`BROWSERS=1 npx playwright test
---list`: 222 tests), but they have not run yet, because the development machine has only Chromium.
-The first run of the "Other browsers and visual tests" workflow on GitHub is the first real result;
-record it here when it is done.
+The first run on GitHub (14 December 2026) failed 74 tests. Almost all were one setup problem:
+Firefox would not start as root in the Playwright image (fixed with `HOME=/root`). The real
+differences it found were fixed: a dark-mode contrast check that WebKit measured mid-transition,
+clipboard permissions that only Chromium has, and a keyboard test that pressed keys before the
+page was ready. The second run had 145 passed and 2 failed, both explained above and fixed.
