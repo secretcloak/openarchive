@@ -407,3 +407,57 @@ export const captureSchedules = pgTable(
 );
 
 export type CaptureSchedule = typeof captureSchedules.$inferSelect;
+
+// ── Usability test (issue #10) ────────────────────────────────────────────────
+
+export const STUDY_STATUSES = ['invited', 'active', 'finished'] as const;
+export const STUDY_OUTCOMES = ['done', 'gave_up'] as const;
+
+/**
+ * One participant of the guided usability test. An administrator creates an invite link per
+ * participant (labelled P1, P2, …); no name or email is stored. The participant gets a test
+ * account for the last task, which is deleted when they finish.
+ */
+export const studySessions = pgTable(
+  'study_sessions',
+  {
+    id: bigserial('id', { mode: 'number' }).primaryKey(),
+    label: varchar('label', { length: 10 }).notNull(),
+    inviteHash: char('invite_hash', { length: 64 }).notNull(), // sha256 of the invite token
+    tokenHash: char('token_hash', { length: 64 }), // sha256 of the participant's cookie, once started
+    status: text('status', { enum: STUDY_STATUSES }).notNull().default('invited'),
+    device: varchar('device', { length: 40 }),
+    currentTask: smallint('current_task').notNull().default(1),
+    // Set when a task is shown; cleared while the participant rates the finished task
+    taskStartedAt: timestamp('task_started_at', { withTimezone: true }),
+    testUserId: bigint('test_user_id', { mode: 'number' }).references(() => users.id, { onDelete: 'set null' }),
+    testUsername: varchar('test_username', { length: 30 }),
+    testPassword: varchar('test_password', { length: 40 }),
+    sus: smallint('sus').array(),
+    liked: varchar('liked', { length: 2000 }),
+    confusing: varchar('confusing', { length: 2000 }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    startedAt: timestamp('started_at', { withTimezone: true }),
+    finishedAt: timestamp('finished_at', { withTimezone: true }),
+  },
+  (t) => [uniqueIndex('study_sessions_invite_idx').on(t.inviteHash), uniqueIndex('study_sessions_token_idx').on(t.tokenHash)],
+);
+
+export const studyTasks = pgTable(
+  'study_tasks',
+  {
+    sessionId: bigint('session_id', { mode: 'number' }).notNull().references(() => studySessions.id, { onDelete: 'cascade' }),
+    task: smallint('task').notNull(),
+    outcome: text('outcome', { enum: STUDY_OUTCOMES }).notNull(),
+    seconds: integer('seconds').notNull(),
+    ease: smallint('ease'),
+    // What the site could confirm on its own (task 2, 5 and 6); null when it cannot check
+    confirmed: boolean('confirmed'),
+    answer: varchar('answer', { length: 1000 }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.sessionId, t.task] })],
+);
+
+export type StudySession = typeof studySessions.$inferSelect;
+export type StudyTask = typeof studyTasks.$inferSelect;

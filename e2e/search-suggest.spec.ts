@@ -55,7 +55,8 @@ test.describe('header search suggestions', () => {
     await box.fill('the');
     await expect(page.getByRole('listbox', { name: 'Search suggestions' })).toBeVisible();
     for (const colorScheme of ['light', 'dark'] as const) {
-      await page.emulateMedia({ colorScheme });
+      // Reduced motion turns off colour transitions, so axe never measures a colour half-way through one
+      await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
       const a11y = await new AxeBuilder({ page }).include('.header-search').analyze();
       expect(a11y.violations, colorScheme).toEqual([]);
     }

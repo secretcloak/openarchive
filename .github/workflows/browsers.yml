@@ -25,6 +25,9 @@ jobs:
     # The official Playwright image has every browser and the system libraries they need.
     # Keep its version the same as @playwright/test in package-lock.json.
     container: mcr.microsoft.com/playwright:v1.65.2-noble
+    env:
+      # Firefox refuses to start as root when HOME belongs to another user, as it does in this image
+      HOME: /root
     services:
       postgres:
         image: postgres:17

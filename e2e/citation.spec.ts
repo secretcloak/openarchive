@@ -22,7 +22,7 @@ test.describe('citations (FR-10)', () => {
     await sql('DELETE FROM snapshots WHERE url = ANY($1)', [created]);
   });
 
-  test('pick a style for an item, copy it, and download BibTeX and RIS', async ({ page, context }) => {
+  test('pick a style for an item, copy it, and download BibTeX and RIS', async ({ page, context, browserName }) => {
     const { rows } = await sql(`SELECT slug, title FROM items WHERE status = 'approved' AND creator IS NOT NULL ORDER BY id LIMIT 1`);
     test.skip(!rows.length, 'needs the demo items (npm run db:seed)');
     const { slug, title } = rows[0];
@@ -41,7 +41,8 @@ test.describe('citations (FR-10)', () => {
     await expect(mla).toBeVisible();
     await expect(mla).toContainText(/Accessed \d{1,2} \w+\.? \d{4}\./);
 
-    await context.grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => {});
+    // Only Chromium needs (and knows) these permissions; Firefox and Safari allow copying on a click
+    if (browserName === 'chromium') await context.grantPermissions(['clipboard-read', 'clipboard-write']);
     await mla.getByRole('button', { name: 'Copy MLA' }).click();
     await expect(mla.getByRole('button', { name: 'Copied' })).toBeVisible();
 

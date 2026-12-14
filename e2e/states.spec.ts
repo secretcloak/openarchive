@@ -22,7 +22,8 @@ test.describe('empty states and error pages', () => {
 
   test('error pages pass axe in light and dark mode', async ({ page }) => {
     for (const colorScheme of ['light', 'dark'] as const) {
-      await page.emulateMedia({ colorScheme });
+      // Reduced motion turns off colour transitions, so axe never measures a colour half-way through one
+      await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
       await page.goto('/items/no-such-item');
       const a11y = await new AxeBuilder({ page }).analyze();
       expect(a11y.violations, colorScheme).toEqual([]);

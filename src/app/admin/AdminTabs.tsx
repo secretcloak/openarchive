@@ -13,6 +13,7 @@ export default function AdminTabs({ pending, openReports, newMessages }: { pendi
     { href: '/admin/messages', label: `Messages${newMessages ? ` (${newMessages})` : ''}` },
     { href: '/admin/users', label: 'Accounts' },
     { href: '/admin/archive', label: 'Web archive' },
+    { href: '/admin/usability', label: 'Usability test' },
   ];
   return (
     <nav className="tabs admin-tabs" aria-label="Administration">
