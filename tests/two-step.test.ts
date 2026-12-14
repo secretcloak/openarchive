@@ -87,7 +87,9 @@ describe('TOTP codes (RFC 6238)', () => {
     expect(unseal(box, 'k'.repeat(40))).toBe('JBSWY3DPEHPK3PXP');
     expect(() => unseal(box, 'x'.repeat(40))).toThrow();
     const parts = box.split('.');
-    parts[3] = parts[3].slice(0, -2) + (parts[3].endsWith('A') ? 'BB' : 'AA');
+    // Change the first character: the last one of a base64url string can hold unused bits,
+    // so changing it does not always change the bytes (this made the test fail about 1 run in 64)
+    parts[3] = (parts[3][0] === 'A' ? 'B' : 'A') + parts[3].slice(1);
     expect(() => unseal(parts.join('.'), 'k'.repeat(40))).toThrow();
   });
 
