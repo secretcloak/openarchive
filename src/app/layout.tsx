@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import KeyboardShortcuts from '@/components/KeyboardShortcuts';
 import ServiceWorker from '@/components/ServiceWorker';
 import { THEME_COLORS, htmlAttributes } from '@/lib/reading';
 import { readingPrefs } from '@/lib/server/reading';
@@ -43,6 +44,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <main id="main" tabIndex={-1}>{children}</main>
         <Footer />
         <ServiceWorker />
+        <KeyboardShortcuts />
       </body>
     </html>
   );

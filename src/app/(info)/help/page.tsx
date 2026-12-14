@@ -22,6 +22,16 @@ const GROUPS: Group[] = [
     items: [
       { id: 'account-needed', q: 'Do I need an account?', a: <p>No. Anyone can search, read, play, download and cite items, and browse the web archive. You need a free account to upload, save favourites, build collections and archive new pages.</p> },
       { id: 'reading', q: 'Can I make the text bigger, use dark mode or a dyslexia-friendly font?', a: <p>Yes. Open <Link href="/reading">Reading preferences</Link> from the <strong>Aa</strong> button at the top of every page. You can choose light or dark colours, four text sizes, the Atkinson Hyperlegible or OpenDyslexic typefaces and wider spacing. Your choices are saved on this device, with or without an account.</p> },
+      { id: 'shortcuts', q: 'Are there keyboard shortcuts?', a: (
+        <>
+          <p>Yes. Press <kbd>?</kbd> on any page to see them all. They are off while you type in a box and never use Ctrl, Alt or ⌘.</p>
+          <ul>
+            <li><kbd>/</kbd> jumps to the search box.</li>
+            <li><kbd>g</kbd> then <kbd>h</kbd>, <kbd>l</kbd>, <kbd>a</kbd> or <kbd>r</kbd> goes to Home, the Library, the Web Archive or Reading preferences.</li>
+            <li>On an archived page, <kbd>[</kbd> opens the older copy and <kbd>]</kbd> the newer one.</li>
+          </ul>
+        </>
+      ) },
       { id: 'install', q: 'Can I install OpenArchive as an app?', a: <p>Yes. In Chrome or Edge, use the install icon in the address bar. On an iPhone or iPad, tap Share, then Add to Home Screen. On Android, open the browser menu, then Install app. The app opens in its own window and shows a helpful page when you are offline.</p> },
       { id: 'cost', q: 'Does it cost anything?', a: <p>No. OpenArchive is free, has no adverts and no paid tiers.</p> },
       { id: 'verify-email', q: 'I did not get the confirmation email', a: <p>Check your spam folder first. Emails can take a few minutes. If it still has not arrived, <Link href="/check-email">send a new confirmation link</Link> or <Link href="/contact">contact us</Link>.</p> },

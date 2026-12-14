@@ -1,0 +1,101 @@
+name: Other browsers and visual tests
+
+# Slower checks that don't block a pull request: the end-to-end suite in Firefox and WebKit
+# (Safari's engine), and the visual regression tests against the CI screenshot baselines.
+# Run them from the Actions tab ("Run workflow"); the browser run also happens every Monday.
+on:
+  workflow_dispatch:
+    inputs:
+      update_baselines:
+        description: Write new visual baselines instead of comparing (download them from the run's artifacts)
+        type: boolean
+        default: false
+  schedule:
+    - cron: '0 6 * * 1'
+
+env:
+  DATABASE_URL: postgres://openarchive:openarchive@postgres:5432/openarchive
+  NEXT_TELEMETRY_DISABLED: 1
+  CI: true
+
+jobs:
+  browsers:
+    name: Firefox and WebKit
+    runs-on: ubuntu-latest
+    # The official Playwright image has every browser and the system libraries they need.
+    # Keep its version the same as @playwright/test in package-lock.json.
+    container: mcr.microsoft.com/playwright:v1.65.2-noble
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: openarchive
+          POSTGRES_PASSWORD: openarchive
+          POSTGRES_DB: openarchive
+        options: >-
+          --health-cmd "pg_isready -U openarchive"
+          --health-interval 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run db:migrate
+      - run: npm run db:seed
+      - run: npm run build
+      - run: npm run build:worker
+      - run: npm run test:browsers
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: browsers-report
+          path: playwright-report
+          retention-days: 7
+
+  visual:
+    name: Visual regression
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    container: mcr.microsoft.com/playwright:v1.65.2-noble
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: openarchive
+          POSTGRES_PASSWORD: openarchive
+          POSTGRES_DB: openarchive
+        options: >-
+          --health-cmd "pg_isready -U openarchive"
+          --health-interval 5s --health-retries 10
+    env:
+      VISUAL_ENV: ci
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run db:migrate
+      - run: npm run db:seed
+      - run: npm run build
+      - run: npm run build:worker
+      - name: Compare with the CI baselines
+        if: ${{ !inputs.update_baselines }}
+        run: npm run test:visual
+      - name: Write new CI baselines
+        if: ${{ inputs.update_baselines }}
+        run: npm run test:visual -- --update-snapshots
+      - uses: actions/upload-artifact@v4
+        if: ${{ inputs.update_baselines }}
+        with:
+          name: visual-baselines-ci
+          path: e2e/__screenshots__/ci
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: visual-report
+          path: playwright-report
+          retention-days: 7

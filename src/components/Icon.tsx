@@ -34,6 +34,9 @@ const PATHS: Record<string, ReactNode> = {
   fit: <path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5" />,
 };
 
+/** Every icon name, for the style guide. */
+export const ICON_NAMES = Object.keys(PATHS);
+
 export default function Icon({ name, className }: { name: string; className?: string }) {
   return (
     <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"
