@@ -96,7 +96,10 @@ export default function KeyboardShortcuts() {
     }
     document.addEventListener('keydown', onKey);
     window.addEventListener(OPEN_SHORTCUTS_EVENT, open);
+    // Lets tests (and curious developers) see that the keys are listened to
+    document.documentElement.dataset.shortcuts = 'ready';
     return () => {
+      delete document.documentElement.dataset.shortcuts;
       document.removeEventListener('keydown', onKey);
       window.removeEventListener(OPEN_SHORTCUTS_EVENT, open);
       clearG();
