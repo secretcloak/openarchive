@@ -60,4 +60,5 @@ The first run on GitHub (14 December 2026) failed 74 tests. Almost all were one 
 Firefox would not start as root in the Playwright image (fixed with `HOME=/root`). The real
 differences it found were fixed: a dark-mode contrast check that WebKit measured mid-transition,
 clipboard permissions that only Chromium has, and a keyboard test that pressed keys before the
-page was ready. The second run had 145 passed and 2 failed, both explained above and fixed.
+page was ready. The second run had 145 passed and 2 failed: the keyboard test (fixed) and the
+Firefox offline step (now a manual check, see above).
