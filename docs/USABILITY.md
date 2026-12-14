@@ -4,6 +4,62 @@ The proposal's usability goal is an average **System Usability Scale (SUS) score
 
 **Status: ready to run. No sessions have been held yet, so there are no results below.**
 
+There are two ways to run it:
+
+- **Online, guided by the site (recommended).** Each participant opens their own invite link and the site walks them through the tasks and the questionnaire, then scores everything. See [Running the test online](#running-the-test-online) below.
+- **In person, with a facilitator.** Follow sections 1 to 4 and fill in the observation sheet by hand.
+
+## Running the test online
+
+The site has the whole test built in. A bar at the bottom of every page shows the participant one task at a time, times it, and asks how easy it was. After the six tasks they answer the ten SUS statements. Administrators see the results at **Admin → Usability test** (`/admin/usability`).
+
+### What the site records
+
+| Recorded | Not recorded |
+| --- | --- |
+| A label (P1, P2, …), a rough device ("Computer, Chrome") | Names, emails, IP addresses, screen recordings |
+| For each task: finished or gave up, time in seconds, ease from 1 to 5 | Where they clicked or what they typed, apart from the two answers below |
+| Task 2: the reference they pasted. Task 4: which link they said is broken | |
+| The ten SUS answers and two optional comments | |
+
+The site also **checks some results itself**, so "I've done it" is not just the participant's word: the pasted reference must be an APA reference to an item on the site (task 2), a capture of the page must have been requested (task 3, when one was), the answer must be link 2 (task 4), the reading preferences must be dark with larger text (task 5), and the test account must own a list called "Essay sources" with an item in it (task 6). The results table marks these as *checked*.
+
+Task 6 uses a **test account** made for each participant, shown in the bar, because sign-up needs an email that the test site may not be able to send. The account and everything saved in it are deleted when the participant finishes or stops.
+
+### Step by step
+
+1. **Start the site** on a laptop that will stay on while people take the test (all five can do it the same evening). With PostgreSQL running and the demo data loaded (`npm run db:migrate`, `npm run db:seed`):
+
+   ```bash
+   npx cloudflared tunnel --url http://localhost:3000
+   ```
+
+   This prints a public address like `https://quiet-river-1234.trycloudflare.com`. It needs no account, and it changes every time you run the command.
+
+2. In a second terminal, put that address in `.env` as `APP_URL=https://quiet-river-1234.trycloudflare.com`, then build and start the site and the capture worker:
+
+   ```bash
+   npm run build
+   node scripts/start-standalone.mjs     # the site, on port 3000
+   npm run worker                        # in a third terminal: needed for task 3
+   ```
+
+   Open the public address yourself and check that the home page loads.
+
+3. **Archive the example page once** (`https://example.org/`), so task 4 has a saved copy to find.
+
+4. Log in as an administrator, go to **Admin → Usability test** and press **Create an invite link** once per person. Each link is shown only once and works only once, so copy it straight into your message to that person. Unused links expire after 14 days.
+
+5. Send each person their link with a short note, for example: *"Could you help test our course project? It takes about 15 minutes. Please use a computer if you can, and a private window."*
+
+6. Watch the results come in on the same page. When five people have finished, press **Download SUS answers (CSV)**, save it over [`usability/sus-results.csv`](usability/sus-results.csv), run `npm run sus`, and copy the numbers into section 5.
+
+7. Stop the tunnel and set `APP_URL` back afterwards.
+
+If the site is already deployed on its own domain (see [DEPLOYMENT.md](DEPLOYMENT.md)), skip steps 1 and 2 and use that.
+
+An online, unmoderated test is quicker to run but sees less than one in person: nobody hears what people think aloud, and "I'd give up here" may hide a near-miss. The two optional comments at the end make up for some of that. Say which way you ran it in the report.
+
 ## 1. Plan
 
 | | |

@@ -3,6 +3,7 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import KeyboardShortcuts from '@/components/KeyboardShortcuts';
 import ServiceWorker from '@/components/ServiceWorker';
+import StudyBar from '@/components/StudyBar';
 import { THEME_COLORS, htmlAttributes } from '@/lib/reading';
 import { readingPrefs } from '@/lib/server/reading';
 import '@fontsource/atkinson-hyperlegible-next/400.css';
@@ -43,6 +44,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <Header />
         <main id="main" tabIndex={-1}>{children}</main>
         <Footer />
+        <StudyBar />
         <ServiceWorker />
         <KeyboardShortcuts />
       </body>
