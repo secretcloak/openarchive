@@ -15,7 +15,8 @@ test.describe('accessibility', () => {
     test(`no WCAG 2.2 AA violations on public pages (${colorScheme})`, async ({ page }, info) => {
       test.skip(info.project.name !== 'desktop' && colorScheme === 'dark', 'dark mode checked on desktop');
       test.setTimeout(120_000);
-      await page.emulateMedia({ colorScheme });
+      // Reduced motion turns off colour transitions, so axe never measures a colour half-way through one
+      await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
       const problems: string[] = [];
       for (const path of PAGES) {
         await page.goto(path);
