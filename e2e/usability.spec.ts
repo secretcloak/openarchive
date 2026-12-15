@@ -90,6 +90,8 @@ test.describe('usability test', () => {
 
     // 3: giving up is fine too
     await expect(bar(p).getByRole('heading', { name: 'Task 3 of 6' })).toBeVisible();
+    // Archiving needs a log-in, so the test account is shown from this task on
+    await expect(bar(p).locator('.study-account')).toBeVisible();
     await finishTask(p, '2 Hard', "I'd give up here");
 
     // 4: the reading list is shown, and the right answer is recognised

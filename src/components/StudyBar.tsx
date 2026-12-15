@@ -1,6 +1,6 @@
 import { currentStudy } from '@/lib/server/study';
 import { env } from '@/lib/server/env';
-import { STUDY_TASKS, STUDY_TASK_COUNT } from '@/lib/study';
+import { STUDY_ACCOUNT_FROM_TASK, STUDY_TASKS, STUDY_TASK_COUNT } from '@/lib/study';
 import StudyBarForms from './StudyBarForms';
 
 /**
@@ -21,7 +21,7 @@ export default async function StudyBar() {
         text={def.text(ctx)}
         material={def.material?.(ctx) ?? null}
         input={def.input ?? null}
-        account={s.currentTask === STUDY_TASK_COUNT ? { username: s.testUsername ?? '', password: s.testPassword ?? '' } : null}
+        account={s.currentTask >= STUDY_ACCOUNT_FROM_TASK ? { username: s.testUsername ?? '', password: s.testPassword ?? '' } : null}
       />
     </aside>
   );

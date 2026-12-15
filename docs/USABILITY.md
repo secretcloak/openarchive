@@ -24,7 +24,7 @@ The site has the whole test built in. A bar at the bottom of every page shows th
 
 The site also **checks some results itself**, so "I've done it" is not just the participant's word: the pasted reference must be an APA reference to an item on the site (task 2), a capture of the page must have been requested (task 3, when one was), the answer must be link 2 (task 4), the reading preferences must be dark with larger text (task 5), and the test account must own a list called "Essay sources" with an item in it (task 6). The results table marks these as *checked*.
 
-Task 6 uses a **test account** made for each participant, shown in the bar, because sign-up needs an email that the test site may not be able to send. The account and everything saved in it are deleted when the participant finishes or stops.
+Each participant gets a **test account**, shown in the bar from task 3 on (archiving a page needs a log-in), because sign-up needs an email that the test site may not be able to send. So by task 6 most people are already logged in, which makes that task a little easier than in the in-person version; say so in the write-up. The account and everything saved in it are deleted when the participant finishes or stops.
 
 ### Step by step
 

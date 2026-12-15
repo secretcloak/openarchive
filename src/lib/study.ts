@@ -8,6 +8,8 @@ export const STUDY_TASK_COUNT = 6;
 /** The web page participants archive in task 3 and find again in task 4. */
 export const STUDY_ARCHIVE_URL = 'https://example.org/';
 export const STUDY_COLLECTION = 'Essay sources';
+/** From this task on the bar shows the test account: archiving a page (task 3) needs a log-in. */
+export const STUDY_ACCOUNT_FROM_TASK = 3;
 
 export type StudyContext = { appUrl: string; username: string | null; password: string | null };
 
@@ -35,7 +37,7 @@ export const STUDY_TASKS: StudyTaskDef[] = [
   },
   {
     title: 'Archive a page and open it',
-    text: () => `Save a copy of this web page, so it can still be read later even if it changes: ${STUDY_ARCHIVE_URL} Then open the saved copy.`,
+    text: () => `Save a copy of this web page, so it can still be read later even if it changes: ${STUDY_ARCHIVE_URL} Then open the saved copy. If the site asks you to log in, use the test account below.`,
   },
   {
     title: 'Find a broken link',
@@ -56,7 +58,7 @@ export const STUDY_TASKS: StudyTaskDef[] = [
   {
     title: 'Log in and make a list',
     text: ({ username, password }) =>
-      `Log in with the test account below, then save any item into a new list called "${STUDY_COLLECTION}". Account: ${username ?? '(missing)'}, password: ${password ?? '(missing)'}`,
+      `Save any item into a new list called "${STUDY_COLLECTION}". Log in with the test account below first if you are not logged in yet. Account: ${username ?? '(missing)'}, password: ${password ?? '(missing)'}`,
   },
 ];
 
