@@ -9,6 +9,7 @@ import {
   type AnyPgColumn,
 } from 'drizzle-orm/pg-core';
 
+const bytea = customType<{ data: Buffer }>({ dataType: () => 'bytea' });
 const tsvector = customType<{ data: string }>({ dataType: () => 'tsvector' });
 
 export const users = pgTable(
@@ -113,6 +114,16 @@ export const resources = pgTable('resources', {
   sizeBytes: bigint('size_bytes', { mode: 'number' }).notNull(),
   storagePath: text('storage_path').notNull(),
   refcount: integer('refcount').notNull().default(0),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+/**
+ * Copies of stored files, used only when STORAGE_BACKUP=database: hosts without a permanent disk
+ * lose STORAGE_DIR on every restart, so files are restored from here (see lib/server/storage.ts).
+ */
+export const fileBlobs = pgTable('file_blobs', {
+  sha256: char('sha256', { length: 64 }).primaryKey(),
+  data: bytea('data').notNull(),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 });
 

@@ -116,14 +116,16 @@ export async function register(input: { username: unknown; email: unknown; passw
   const passwordHash = await argon2.hash(password, ARGON_OPTIONS);
   let user: User;
   try {
-    [user] = await db.insert(schema.users).values({ username, email, passwordHash }).returning();
+    [user] = await db.insert(schema.users).values({
+      username, email, passwordHash, status: env.EMAIL_VERIFICATION === 'off' ? 'active' : 'unverified',
+    }).returning();
   } catch (err) {
     if ((err as { cause?: { code?: string } }).cause?.code === '23505') {
       throw new FormError({ username: 'That username or email is already registered.' });
     }
     throw err;
   }
-  await sendVerificationEmail(user);
+  if (user.status === 'unverified') await sendVerificationEmail(user);
   return user;
 }
 

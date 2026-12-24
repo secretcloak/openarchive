@@ -17,7 +17,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         <div className="form-card">
           <h1>Welcome back</h1>
           <p className="lead">Log in to upload, build collections and archive web pages.</p>
-          <LoginForm next={next} justReset={params.reset === '1'} justVerified={params.verified === '1'} />
+          <LoginForm next={next} justReset={params.reset === '1'} justVerified={params.verified === '1'} justCreated={params.created === '1'} />
         </div>
         <p className="form-foot">New to OpenArchive? <Link href="/register">Create a free account</Link></p>
       </div>

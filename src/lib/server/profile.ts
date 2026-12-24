@@ -1,5 +1,4 @@
 import 'server-only';
-import { unlink } from 'node:fs/promises';
 import argon2 from 'argon2';
 import { and, desc, eq, ne, sql } from 'drizzle-orm';
 import { z } from 'zod';
@@ -10,7 +9,7 @@ import type { PublicUser } from './auth';
 import { env } from './env';
 import { cardColumns, deleteItem, type ItemCard } from './items';
 import { sendMail } from './mailer';
-import { resolveStored, sniffMime, storeUpload } from './storage';
+import { removeStored, sniffMime, storeUpload } from './storage';
 
 /**
  * Profiles and self-service account management (FR-04): display name, bio and picture, a public
@@ -69,7 +68,7 @@ async function release(tx: Tx, sha256: string | null) {
 }
 
 const removeFile = async (relPath: string | null) => {
-  if (relPath) await unlink(resolveStored(relPath)).catch(() => {});
+  if (relPath) await removeStored(relPath);
 };
 
 /**

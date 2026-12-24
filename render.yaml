@@ -1,0 +1,28 @@
+# Free demo hosting on Render: see docs/DEPLOYMENT.md
+services:
+  - type: web
+    name: openarchive
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile.render
+    healthCheckPath: /healthz
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: openarchive-db
+          property: connectionString
+      - key: APP_SECRET
+        generateValue: true
+      - key: SEED_ADMIN_PASSWORD
+        generateValue: true
+      - key: STORAGE_BACKUP
+        value: database
+      - key: EMAIL_VERIFICATION
+        value: "off"
+      - key: LOW_MEMORY
+        value: "1"
+databases:
+  - name: openarchive-db
+    plan: free
+    region: singapore

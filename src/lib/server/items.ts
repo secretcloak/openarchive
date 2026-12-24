@@ -1,6 +1,5 @@
 import 'server-only';
 import { randomBytes } from 'node:crypto';
-import { unlink } from 'node:fs/promises';
 import { and, asc, desc, eq, gte, lte, sql, type SQL } from 'drizzle-orm';
 import { z } from 'zod';
 import { db, schema } from '@/db';
@@ -9,7 +8,7 @@ import { CATEGORIES } from '@/lib/categories';
 import { fieldErrors, type FieldErrors } from '@/lib/validation';
 import { LANGUAGES, getLicense, parseTags, type SearchParams } from '@/lib/library';
 import { audit } from './audit';
-import { resolveStored, type StoredFile } from './storage';
+import { removeStored, type StoredFile } from './storage';
 import type { PublicUser } from './auth';
 
 /**
@@ -328,7 +327,7 @@ export async function deleteItem(slug: string, user: PublicUser) {
     }
     return null;
   });
-  if (orphan) await unlink(resolveStored(orphan)).catch(() => {});
+  if (orphan) await removeStored(orphan);
   await audit('item.delete', { actorId: user.id, target: `item:${item.id}`, details: { slug: item.slug, title: item.title } });
   return true;
 }

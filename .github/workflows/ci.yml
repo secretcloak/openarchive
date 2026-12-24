@@ -81,6 +81,26 @@ jobs:
           tags: openarchive-worker:ci
           cache-from: type=gha,scope=worker
           cache-to: type=gha,mode=max,scope=worker
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile.render
+          push: false
+          load: true
+          tags: openarchive-render:ci
+          cache-from: type=gha,scope=render
+          cache-to: type=gha,mode=max,scope=render
+      - name: Start the single-container demo image
+        run: |
+          docker run -d --name db -e POSTGRES_PASSWORD=ci -e POSTGRES_DB=openarchive postgres:17
+          sleep 8
+          docker run -d --name demo --link db -m 512m -p 10000:10000 -e DATABASE_URL=postgres://postgres:ci@db:5432/openarchive \
+            -e APP_URL=http://localhost:10000 -e APP_SECRET=ci-secret-ci-secret-ci-secret-1234 -e STORAGE_BACKUP=database -e LOW_MEMORY=1 openarchive-render:ci
+          for i in $(seq 40); do docker logs demo 2>&1 | grep -q 'capture worker started' && break; sleep 1; done
+          docker logs demo
+          docker stats --no-stream demo
+          curl --fail http://localhost:10000/healthz
+          docker logs demo 2>&1 | grep -q 'capture worker started'
       - name: Validate production Caddyfile and compose file
         run: |
           docker run --rm -v "$PWD/deploy/Caddyfile:/etc/caddy/Caddyfile:ro" -e DOMAIN=example.org -e ACME_EMAIL=ci@example.org \

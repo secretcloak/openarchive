@@ -7,12 +7,13 @@ import Notice from '@/components/Notice';
 import SubmitButton from '@/components/SubmitButton';
 import { loginAction, type FormState } from '../actions';
 
-export default function LoginForm({ next, justReset, justVerified }: { next: string; justReset?: boolean; justVerified?: boolean }) {
+export default function LoginForm({ next, justReset, justVerified, justCreated }: { next: string; justReset?: boolean; justVerified?: boolean; justCreated?: boolean }) {
   const [state, action] = useActionState<FormState, FormData>(loginAction, {});
   return (
     <form action={action} noValidate>
       {justReset && !state.error && <Notice kind="success">Your password has been changed. Log in with your new password.</Notice>}
       {justVerified && !state.error && <Notice kind="success">Your email is confirmed. You can log in now.</Notice>}
+      {justCreated && !state.error && <Notice kind="success">Your account is ready. You can log in now.</Notice>}
       {state.error && (
         <Notice kind="error">
           <p>{state.error}</p>

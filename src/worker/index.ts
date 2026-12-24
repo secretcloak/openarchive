@@ -65,7 +65,12 @@ async function main() {
     }
     // Scheduled recaptures (FR-23) become ordinary jobs in the same queue
     await enqueueDueSchedules().catch((err) => logger.error({ err }, 'could not queue scheduled captures'));
-    await drainQueue();
+    const done = await drainQueue();
+    // Small servers: free Chromium's memory between batches (it restarts in about a second)
+    if (done && process.env.LOW_MEMORY === '1') {
+      await browser?.close().catch(() => {});
+      browser = null;
+    }
     if (!stopping) await waitForJobs(IDLE_WAIT_MS);
   }
   await browser?.close().catch(() => {});

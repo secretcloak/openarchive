@@ -16,6 +16,11 @@ const schema = z.object({
   SMTP_URL: z.string().optional().default(''),
   MAIL_FROM: z.string().default('OpenArchive <no-reply@openarchive.local>'),
   STORAGE_DIR: z.string().default('./storage'),
+  // 'database' also keeps every stored file in PostgreSQL and restores missing ones on start,
+  // for hosts whose disk is wiped on restart (see docs/DEPLOYMENT.md, Render)
+  STORAGE_BACKUP: z.enum(['off', 'database']).default('off'),
+  // 'off' activates new accounts at once, for demo sites that cannot send email
+  EMAIL_VERIFICATION: z.enum(['on', 'off']).default('on'),
   // Optional inbox that also receives a copy of every contact-form message
   CONTACT_EMAIL: z.union([z.literal(''), z.string().email()]).optional().default(''),
   // Encrypts two-step login secrets. Required in production: at least 32 random characters (openssl rand -base64 32)

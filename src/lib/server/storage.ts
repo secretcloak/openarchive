@@ -2,6 +2,8 @@ import 'server-only';
 import { createHash, randomBytes } from 'node:crypto';
 import { mkdir, rename, stat, unlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { eq } from 'drizzle-orm';
+import { db, schema } from '@/db';
 import { env } from './env';
 
 /**
@@ -130,6 +132,7 @@ export async function storeUpload(data: Buffer, originalName: string, maxBytes: 
       throw err;
     });
   }
+  await backUp(sha256, clean);
   return { sha256, size: clean.length, mime, path: path.relative(storageRoot(), dest) };
 }
 
@@ -158,5 +161,39 @@ export async function storeBlob(data: Buffer): Promise<{ sha256: string; size: n
       throw err;
     });
   }
+  await backUp(sha256, data);
   return { sha256, size: data.length, path: path.relative(storageRoot(), dest) };
+}
+
+/** Keeps a copy in the database on hosts without a permanent disk. A failure fails the upload. */
+async function backUp(sha256: string, data: Buffer) {
+  if (env.STORAGE_BACKUP !== 'database') return;
+  await db.insert(schema.fileBlobs).values({ sha256, data }).onConflictDoNothing();
+}
+
+/** Deletes a stored file, and its database copy if there is one. */
+export async function removeStored(relPath: string) {
+  await unlink(resolveStored(relPath)).catch(() => {});
+  if (env.STORAGE_BACKUP === 'database') {
+    await db.delete(schema.fileBlobs).where(eq(schema.fileBlobs.sha256, path.basename(relPath)));
+  }
+}
+
+/** Writes files that are in the database but missing on disk. Runs on start; one file at a time. */
+export async function restoreFiles() {
+  if (env.STORAGE_BACKUP !== 'database') return 0;
+  const rows = await db.select({ sha256: schema.fileBlobs.sha256 }).from(schema.fileBlobs);
+  let restored = 0;
+  for (const { sha256 } of rows) {
+    const dest = blobPath(sha256);
+    if (await stat(dest).then(() => true, () => false)) continue;
+    const [row] = await db.select({ data: schema.fileBlobs.data }).from(schema.fileBlobs).where(eq(schema.fileBlobs.sha256, sha256));
+    if (!row) continue;
+    await mkdir(path.dirname(dest), { recursive: true });
+    const tmp = `${dest}.${randomBytes(6).toString('hex')}.tmp`;
+    await writeFile(tmp, row.data, { mode: 0o640 });
+    await rename(tmp, dest);
+    restored += 1;
+  }
+  return restored;
 }
