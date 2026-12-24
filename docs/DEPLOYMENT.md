@@ -83,6 +83,17 @@ docker compose -f docker-compose.prod.yml exec db psql -U openarchive -c \
    UPDATE users SET totp_secret = NULL, totp_enabled_at = NULL, totp_last_step = NULL, recovery_codes = '{}' WHERE username = 'your-username';"
 ```
 
+## Free demo hosting on Render
+
+`render.yaml` describes a free demo of the site on [Render](https://render.com): one container (`Dockerfile.render`) with the site and the capture worker, plus a free PostgreSQL database. In Render, choose **New › Blueprint**, pick this repository and confirm. The administrator's password is the generated `SEED_ADMIN_PASSWORD` under the service's **Environment** tab.
+
+The free plan has limits that a server of your own does not:
+
+- The site sleeps after 15 minutes without visitors, and the next visit takes about a minute to wake it. Scheduled captures only run while it is awake.
+- The disk is wiped on every restart, so `STORAGE_BACKUP=database` keeps uploaded and archived files in PostgreSQL (1 GB in total) and restores them on start.
+- Email cannot be sent, so `EMAIL_VERIFICATION=off` activates new accounts at once and password-reset links only appear in the service log.
+- A free Render database expires 30 days after it is created. Upgrade it, or point `DATABASE_URL` at another PostgreSQL server, to keep the site longer.
+
 ## Everyday operations
 
 | Task | Command (run in `deploy/`) |

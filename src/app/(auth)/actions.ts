@@ -41,13 +41,16 @@ async function mailAllowed() {
 export async function registerAction(_prev: FormState, fd: FormData): Promise<FormState> {
   const values = { username: get(fd, 'username'), email: get(fd, 'email') };
   if (!(await mailAllowed())) return { error: 'Too many requests from your network. Please try again in an hour.', values };
+  let active = false;
   try {
     const user = await auth.register({ ...values, password: get(fd, 'password') });
+    active = user.status === 'active';
     await audit('user.register', { actorId: user.id });
   } catch (err) {
     if (err instanceof auth.FormError) return { errors: err.errors, values };
     throw err;
   }
+  if (active) redirect('/login?created=1');
   redirect(`/check-email?email=${encodeURIComponent(values.email.trim().toLowerCase())}`);
 }
 

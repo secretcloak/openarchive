@@ -1,10 +1,12 @@
-// Bundles the capture worker into one file for the production image (see Dockerfile.worker).
+// Bundles the capture worker and the seed script for the production images
+// (see Dockerfile.worker and Dockerfile.render).
 import { build } from 'esbuild';
 import path from 'node:path';
 
 await build({
-  entryPoints: ['src/worker/index.ts'],
-  outfile: 'dist/worker.mjs',
+  entryPoints: { worker: 'src/worker/index.ts', seed: 'scripts/seed.ts' },
+  outdir: 'dist',
+  outExtension: { '.js': '.mjs' },
   bundle: true,
   platform: 'node',
   target: 'node22',
@@ -16,4 +18,4 @@ await build({
   banner: { js: "import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);" },
   logLevel: 'warning',
 });
-console.log('built dist/worker.mjs');
+console.log('built dist/worker.mjs and dist/seed.mjs');
