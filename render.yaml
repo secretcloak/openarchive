@@ -4,6 +4,7 @@ services:
     name: openarchive
     runtime: docker
     plan: free
+    region: singapore
     dockerfilePath: ./Dockerfile.render
     healthCheckPath: /healthz
     envVars:
@@ -24,3 +25,4 @@ services:
 databases:
   - name: openarchive-db
     plan: free
+    region: singapore
