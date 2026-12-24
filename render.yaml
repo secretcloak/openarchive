@@ -1,0 +1,32 @@
+# Render Blueprint: the whole site on Render's free plan (see "Deploying on Render" in docs/DEPLOYMENT.md).
+services:
+  - type: web
+    name: openarchive
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./deploy/render/Dockerfile
+    dockerContext: .
+    healthCheckPath: /healthz
+    autoDeployTrigger: 'off'
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: openarchive-db
+          property: connectionString
+      - key: APP_SECRET
+        generateValue: true
+      # Password of the "admin" account created on the first start
+      - key: SEED_ADMIN_PASSWORD
+        generateValue: true
+      # Set to false if page captures use too much memory
+      - key: RUN_WORKER
+        value: 'true'
+
+databases:
+  - name: openarchive-db
+    plan: free
+    region: frankfurt
+    databaseName: openarchive
+    postgresMajorVersion: '17'
+    ipAllowList: [] # only reachable from Render's private network

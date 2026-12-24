@@ -124,6 +124,21 @@ gunzip -c backups/daily/openarchive-YYYYMMDD.sql.gz | \
 
 Add `https://your-domain/healthz` to a free monitor such as UptimeRobot or Better Stack. It returns `200` when the site and database are working and `503` when the database is unreachable.
 
+## Deploying on Render (free, no server)
+
+For a demo without a server or domain, [`render.yaml`](../render.yaml) sets up the site, the capture worker and the database on [Render](https://render.com):
+
+1. Open `https://render.com/deploy?repo=https://github.com/secretcloak/openarchive`, sign in and click **Apply** (or **Deploy Blueprint**).
+2. Wait for the build, then open the `onrender.com` address shown on the service page.
+3. Log in as `admin`. The password is `SEED_ADMIN_PASSWORD` on the service's **Environment** page.
+
+Limits of the free plan:
+
+- The site sleeps after 15 minutes without visitors. The next visit takes about a minute.
+- The free database expires 30 days after it is created, and holds 1 GB. Uploaded files and archived pages are kept in it too, because the free plan has no permanent disk (see `deploy/render/start.mjs`).
+- The usual SMTP ports are blocked, so account emails are not sent. Confirmation links appear in the service's **Logs**.
+- Memory is limited to 512 MB. If captures make the site restart, set `RUN_WORKER` to `false`.
+
 ## Security checklist
 
 - [ ] `.env` is filled in and never committed (it is in `.gitignore`), with a random `APP_SECRET`.
